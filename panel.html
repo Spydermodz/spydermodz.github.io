@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Spyder Panel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#10131c;--tx:#f2f4f8;--mu:#97a0b4;--ac:#8b5cff;--ac2:#27d3ff;--bd:rgba(255,255,255,.13);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:460px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:6px 0 16px}
+h1 span{color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px}
+.lbl{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.07em;margin:14px 0 8px}
+.lbl:first-child{margin-top:0}
+input{width:100%;padding:13px;border-radius:10px;border:1px solid var(--bd);background:rgba(0,0,0,.5);color:var(--tx);font-size:16px;margin-top:8px}
+input:focus{outline:2px solid var(--ac2);outline-offset:1px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:70px;padding:12px 8px;border-radius:10px;border:1px solid var(--bd);background:transparent;color:var(--tx);font-size:15px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.go{width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(90deg,var(--ac),#4f7cff);color:#fff;font-size:17px;font-weight:800;margin-top:14px;cursor:pointer}
+.go:disabled{opacity:.6}
+.ghost{padding:9px 14px;border-radius:10px;border:1px solid var(--bd);background:transparent;color:var(--tx);font-size:14px;cursor:pointer}
+.err{color:#ff7b7b;font-size:14px;min-height:20px;margin:10px 0 0}
+.ok{color:var(--ac2)}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--bd);font-size:15px}
+.kv:last-child{border-bottom:0}
+.kv b{color:var(--ac2)}
+.krow{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
+.krow:last-child{border-bottom:0}
+.krow code{font-size:16px;font-weight:700;flex:1;word-break:break-all}
+.krow small{display:block;color:var(--mu);font-weight:400;font-size:12px;margin-top:2px}
+.krow button{padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:transparent;color:var(--tx);cursor:pointer;font-size:13px}
+.note{color:var(--mu);font-size:13px;line-height:1.45}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<section id="v-login">
+<h1>SPYDER <span>PANEL</span></h1>
+<div class="card">
+<div class="lbl">Correo</div>
+<input id="em" type="email" autocomplete="username" autocapitalize="none" placeholder="tu correo">
+<div class="lbl">Contraseña</div>
+<input id="pw" type="password" autocomplete="current-password" placeholder="tu contraseña">
+<p class="err" id="lerr"></p>
+<button class="go" id="lgo">Entrar</button>
+</div>
+<p class="note">Acceso solo para el dueño.</p>
+</section>
+
+<section id="v-panel" class="hide">
+<div class="top"><h1 style="margin:0">SPYDER <span>PANEL</span></h1><button class="ghost" id="lout">Salir</button></div>
+
+<div class="card">
+<div class="lbl">Generar keys</div>
+<input id="g-label" type="text" placeholder="Nota o cliente (opcional)" maxlength="60">
+<div class="lbl">Duración</div>
+<div class="seg" id="g-dur"><button data-v="1" class="on">1 día</button><button data-v="3">3 días</button><button data-v="6">6 días</button><button data-v="0">Perma</button></div>
+<div class="lbl">Límite de dispositivos</div>
+<div class="seg" id="g-dev"><button data-v="1" class="on">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button></div>
+<div class="lbl">Cantidad de keys</div>
+<div class="seg" id="g-qty"><button data-v="1" class="on">1</button><button data-v="5">5</button><button data-v="10">10</button></div>
+<button class="go" id="g-go">Generar</button>
+<p class="err" id="g-err"></p>
+</div>
+
+<div class="card"><div class="lbl">Resumen</div><div id="sum"></div></div>
+
+<div class="card">
+<div class="lbl">Canal Spyder Modz (enlace)</div>
+<input id="c1" type="text" autocapitalize="none" placeholder="https://t.me/… o https://chat.whatsapp.com/…">
+<div class="lbl">Canal Sasuke (enlace)</div>
+<input id="c2" type="text" autocapitalize="none" placeholder="https://t.me/… o https://chat.whatsapp.com/…">
+<button class="go" id="c-go">Guardar enlaces</button>
+<p class="err" id="c-msg"></p>
+</div>
+
+<div class="card">
+<div class="lbl" id="k-count">Keys</div>
+<div class="seg" id="flt"><button data-v="all" class="on">Todas</button><button data-v="act">Activas</button><button data-v="exp">Vencidas</button><button data-v="free">Sin usar</button></div>
+<div id="list" style="margin-top:8px"></div>
+<button class="ghost" id="copyall" style="margin-top:12px;width:100%">Copiar keys activas</button>
+</div>
+</section>
+
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+var FB={apiKey:"AIzaSyC3H2TIfaI7u44_7cWfSBrnN1DBy0zJa48",authDomain:"spydermodz.firebaseapp.com",projectId:"spydermodz",storageBucket:"spydermodz.firebasestorage.app",messagingSenderId:"1094959068718",appId:"1:1094959068718:web:ded7a9eca79ea55e36d1bf"};
+var $=function(id){return document.getElementById(id)};
+var auth=null,db=null;
+try{firebase.initializeApp(FB);auth=firebase.auth();db=firebase.firestore()}catch(e){$('lerr').textContent='No se pudo cargar Firebase. Revisa tu conexión.'}
+
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(ms){return new Date(ms).toLocaleString('es',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+function sha(s){
+  return crypto.subtle.digest('SHA-256',new TextEncoder().encode('spyder:'+s)).then(function(b){
+    return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
+  });
+}
+function rnd6(){var a=new Uint32Array(1);crypto.getRandomValues(a);return ('00000'+(a[0]%1000000)).slice(-6)}
+function pick(id,fn){
+  var el=$(id);
+  el.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    [].forEach.call(el.children,function(c){c.classList.remove('on')});
+    b.classList.add('on');fn(b.dataset.v);
+  });
+}
+
+/* ---- acceso ---- */
+if(auth){
+  auth.onAuthStateChanged(function(u){
+    $('v-login').classList.toggle('hide',!!u);
+    $('v-panel').classList.toggle('hide',!u);
+    if(u){loadKeys();loadCfg()}
+  });
+}
+$('lgo').onclick=function(){
+  var e=$('lerr'),b=$('lgo');e.textContent='';
+  var em=$('em').value.trim(),pw=$('pw').value;
+  if(!em||!pw){e.textContent='Escribe tu correo y contraseña.';return}
+  b.disabled=true;b.textContent='Entrando…';
+  auth.signInWithEmailAndPassword(em,pw).then(function(){$('pw').value=''}).catch(function(){e.textContent='Correo o contraseña incorrectos.'}).then(function(){b.disabled=false;b.textContent='Entrar'});
+};
+$('lout').onclick=function(){auth.signOut()};
+
+/* ---- generar ---- */
+var dur=1,dev=1,qty=1,flt='all',ROWS=[];
+pick('g-dur',function(v){dur=+v});pick('g-dev',function(v){dev=+v});pick('g-qty',function(v){qty=+v});
+$('g-go').onclick=function(){
+  var er=$('g-err'),btn=$('g-go');er.textContent='';btn.disabled=true;
+  var label=$('g-label').value.trim().slice(0,60);
+  var exp=dur?Date.now()+dur*86400000:0,made=0;
+  function one(tries){
+    if(made>=qty)return Promise.resolve();
+    if(tries>20)return Promise.reject(new Error('tries'));
+    var key='Spyder'+rnd6();
+    return sha(key).then(function(h){
+      return db.doc('keys/'+h).get().then(function(s){
+        if(s.exists)return one(tries+1);
+        var now=Date.now();
+        return db.doc('keys/'+h).set({c:now,exp:exp,max:dev,devs:[]}).then(function(){
+          return db.doc('admin_keys/'+key).set({label:label,c:now+made,h:h,exp:exp,max:dev});
+        }).then(function(){made++;return one(0)});
+      });
+    });
+  }
+  one(0).then(function(){btn.disabled=false;loadKeys()}).catch(function(){btn.disabled=false;er.textContent='No se pudieron generar las keys. ¿Pegaste las reglas de Firestore?'});
+};
+
+/* ---- lista ---- */
+function renderKeys(){
+  var now=Date.now();
+  var rows=ROWS.filter(function(r){
+    var ex=r.exp&&now>r.exp,used=r.devs.length>0;
+    if(flt==='act')return !ex;
+    if(flt==='exp')return !!ex;
+    if(flt==='free')return !used&&!ex;
+    return true;
+  });
+  var el=$('list');el._rows=rows;
+  if(!rows.length){el.innerHTML='<p class="note">No hay keys en este filtro.</p>';return}
+  el.innerHTML=rows.map(function(r,i){
+    var ex=r.exp&&now>r.exp;
+    var vence=r.exp?(ex?'Vencida el '+fmt(r.exp):'Vence '+fmt(r.exp)):'Permanente';
+    var names=r.devs.map(function(d){var p=String(d).split('~');return p[1]||'dispositivo'});
+    var disp='Dispositivos: '+r.devs.length+'/'+(r.max||'∞')+(names.length?' ('+names.map(esc).join(', ')+')':'');
+    return '<div class="krow"><code>'+esc(r.id)+'<small>'+esc(r.label?r.label+' · ':'')+(r.devs.length?'Usada':'Sin usar')+' · '+vence+' · '+disp+'</small></code><button data-a="c" data-i="'+i+'">Copiar</button>'+(r.max?'<button data-a="r" data-i="'+i+'">Reiniciar</button>':'')+'<button data-a="d" data-i="'+i+'">Borrar</button></div>';
+  }).join('');
+}
+function loadKeys(){
+  Promise.all([db.collection('admin_keys').get(),db.collection('keys').get()]).then(function(rs){
+    var dm={};
+    rs[1].docs.forEach(function(d){dm[d.id]=d.data().devs||[]});
+    ROWS=rs[0].docs.map(function(d){var x=d.data();return {id:d.id,label:x.label||'',c:x.c||0,h:x.h,exp:x.exp||0,max:x.max||0,devs:dm[x.h]||[]}}).sort(function(a,b){return b.c-a.c});
+    var now=Date.now(),act=0,exp=0,used=0,free=0,perma=0;
+    ROWS.forEach(function(r){
+      var ex=r.exp&&now>r.exp;
+      if(ex)exp++;else act++;
+      if(r.devs.length)used++;else if(!ex)free++;
+      if(!r.exp)perma++;
+    });
+    $('k-count').textContent='Keys: '+ROWS.length;
+    var sm=[['Total',ROWS.length],['Activas',act],['Vencidas',exp],['Usadas (con dispositivo)',used],['Sin usar',free],['Permanentes',perma]];
+    $('sum').innerHTML=sm.map(function(x){return '<div class="kv"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join('');
+    renderKeys();
+  }).catch(function(){$('g-err').textContent='No se pudo leer la lista. ¿Pegaste las reglas de Firestore?'});
+}
+pick('flt',function(v){flt=v;renderKeys()});
+$('list').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var r=$('list')._rows[+b.dataset.i],act=b.dataset.a;
+  if(!r)return;
+  if(act==='c'){try{navigator.clipboard.writeText(r.id);b.textContent='¡Listo!'}catch(x){}return}
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro?';return}
+  var p=act==='d'?Promise.all([db.doc('keys/'+r.h).delete(),db.doc('admin_keys/'+r.id).delete()]):db.doc('keys/'+r.h).update({devs:[]});
+  p.then(loadKeys).catch(function(){$('g-err').textContent='No se pudo completar la acción.'});
+});
+$('copyall').onclick=function(){
+  var t=ROWS.filter(function(r){return !(r.exp&&Date.now()>r.exp)}).map(function(r){return r.id}).join('\n'),b=$('copyall');
+  if(!t){b.textContent='No hay keys activas';return}
+  try{navigator.clipboard.writeText(t).then(function(){b.textContent='¡Copiadas!';setTimeout(function(){b.textContent='Copiar keys activas'},1500)})}catch(e){b.textContent='No se pudo copiar'}
+};
+
+/* ---- canales ---- */
+function loadCfg(){
+  ['channel','channel2'].forEach(function(d,i){
+    db.doc('config/'+d).get().then(function(s){if(s.exists)$(i?'c2':'c1').value=s.data().url||''}).catch(function(){});
+  });
+}
+$('c-go').onclick=function(){
+  var m=$('c-msg');m.className='err';m.textContent='';
+  var vals=[$('c1').value.trim(),$('c2').value.trim()];
+  for(var i=0;i<2;i++){if(vals[i]&&!/^https:\/\/\S+$/i.test(vals[i])){m.textContent='Los enlaces deben empezar con https://';return}}
+  Promise.all(['channel','channel2'].map(function(d,i){
+    return vals[i]?db.doc('config/'+d).set({url:vals[i]}):db.doc('config/'+d).delete();
+  })).then(function(){m.className='err ok';m.textContent='Guardado.'}).catch(function(){m.textContent='No se pudo guardar.'});
+};
+</script>
+</body>
+</html>
