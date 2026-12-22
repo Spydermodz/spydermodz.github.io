@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Spyder Modz</title>
+<meta name="claude:search" content="Spyder Modz: app para jugadores de Free Fire con acceso por Key, menú principal y generador de sensibilidad por rol (rusher, soporte, sniper), modo BR o Clash Squad y DPI. Fondo negro con figuras 3D flotantes y estilo gamer neón para móvil. Incluye un panel privado para que el dueño genere keys.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:rgba(16,18,26,.72);--tx:#f2f4f8;--mu:#97a0b4;--ac:#8b5cff;--ac2:#27d3ff;--bd:rgba(255,255,255,.12);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+.screen{position:relative;z-index:1;min-height:100%;display:none;padding:16px}
+.screen.on{display:block}
+.wrap{max-width:440px;margin:0 auto}
+.center{min-height:calc(100vh - 32px);display:flex;flex-direction:column;justify-content:center}
+.logo{font-size:34px;font-weight:900;letter-spacing:.02em;margin:0;text-align:center;text-shadow:0 0 24px rgba(139,92,255,.6)}
+.logo span{color:var(--ac)}
+.tag{color:var(--mu);text-align:center;margin:6px 0 22px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.lbl{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.tabs,.seg,.sec{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button,.seg button,.sec button{flex:1;min-width:84px;padding:12px 8px;border-radius:10px;border:1px solid var(--bd);background:transparent;color:var(--tx);font-size:15px;font-weight:600;cursor:pointer}
+.tabs button.on,.seg button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+input{width:100%;padding:13px;border-radius:10px;border:1px solid var(--bd);background:rgba(0,0,0,.45);color:var(--tx);font-size:16px;margin-top:10px}
+input:focus{outline:2px solid var(--ac2);outline-offset:1px}
+.go{width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(90deg,var(--ac),#4f7cff);color:#fff;font-size:17px;font-weight:800;margin-top:14px;cursor:pointer;box-shadow:0 0 22px rgba(139,92,255,.45)}
+.err{color:#ff7b7b;font-size:14px;min-height:20px;margin:10px 0 0}
+.top{display:flex;align-items:center;justify-content:space-between;margin:6px 0 18px}
+.top b{font-size:18px}
+.ghost{padding:9px 14px;border-radius:10px;border:1px solid var(--bd);background:rgba(0,0,0,.4);color:var(--tx);font-size:14px;cursor:pointer}
+.menu{display:flex;gap:14px;align-items:center;width:100%;text-align:left;cursor:pointer;color:var(--tx);font:inherit}
+.menu .ic{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--ac),#4f7cff);display:grid;place-items:center;font-size:26px;flex:none}
+.menu h3{margin:0 0 3px;font-size:17px}
+.menu p{margin:0;color:var(--mu);font-size:13px}
+.menu.soon{opacity:.55;cursor:default}
+.menu.soon .ic{background:rgba(255,255,255,.1)}
+.row{margin-bottom:12px}
+.rh{display:flex;justify-content:space-between;font-size:15px;margin-bottom:5px}
+.rh b{font-size:18px}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:4px;transition:width .4s}
+.note{color:var(--mu);font-size:13px;line-height:1.45}
+.hide{display:none!important}
+#bounce{position:fixed;left:0;top:0;z-index:0;pointer-events:none;font-weight:900;font-size:22px;letter-spacing:.08em;white-space:nowrap;color:#8b5cff;text-shadow:0 0 14px currentColor;will-change:transform}
+.screen .wrap{position:relative;z-index:2}
+.hud{position:relative;width:100%;aspect-ratio:20/9;border:1px solid var(--bd);border-radius:14px;background:radial-gradient(ellipse at 50% 120%,#1a2250 0,#0a0d1c 55%,#04050a 100%);overflow:hidden;container-type:inline-size}
+.hud::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:8% 18%}
+.mm{position:absolute;left:2%;top:4%;width:9%;aspect-ratio:1;border:1px solid rgba(255,255,255,.3);border-radius:6px;background:radial-gradient(circle at 60% 40%,rgba(39,211,255,.35),rgba(255,255,255,.05))}
+.hp{position:absolute;left:38%;top:3%;width:24%;height:2.6%;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.hp i{display:block;width:80%;height:100%;background:#4be38a}
+.hb{position:absolute;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);display:grid;place-items:center;font-size:clamp(9px,3.4cqw,18px);font-weight:700;color:#fff;border:2px solid;opacity:calc(.4 + var(--op,.55)*.6);transition:width .15s,opacity .15s}
+.hb.joy{background-image:radial-gradient(circle,rgba(255,255,255,.12) 0,transparent 70%)}
+.hb.joy span{width:42%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.45)}
+.hb.hl{animation:pl .5s 3}
+@keyframes pl{50%{box-shadow:0 0 0 6px rgba(255,255,255,.7)}}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--ac);margin-top:6px}
+.leg{display:flex;align-items:center;gap:10px;cursor:pointer;padding:7px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.leg:last-child{border-bottom:0}
+.leg i{width:12px;height:12px;border-radius:50%;flex:none}
+.leg span{flex:1}
+.leg em{font-style:normal;color:var(--mu);font-size:13px}
+ol.st{margin:0;padding:0 0 0 20px;font-size:15px;line-height:1.5}
+ol.st li,ul.st li{margin-bottom:8px}
+ul.st{margin:0;padding:0 0 0 20px;font-size:15px;line-height:1.5}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd);font-size:15px}
+.kv b{color:var(--ac2);text-align:right}
+.tip{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:15px;cursor:pointer}
+.tip input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--ac)}
+.krow{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
+.krow:last-child{border-bottom:0}
+.krow code{font-size:16px;font-weight:700;flex:1;word-break:break-all}
+.krow small{color:var(--mu);display:block;font-weight:400;font-size:12px}
+.krow button{padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:transparent;color:var(--tx);cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<section class="screen" id="s-login"><div id="bounce" aria-hidden="true">SPYDER MODZ</div><div class="wrap center">
+<h1 class="logo">SPYDER <span>MODZ</span></h1>
+<p class="tag">Ingresa tu Key para continuar.</p>
+<div class="card">
+<div class="lbl">Key de acceso</div>
+<input id="k" type="text" placeholder="Spyder123456" autocomplete="off" autocapitalize="none" spellcheck="false">
+<p class="err" id="err"></p>
+<button class="go" id="enter">Entrar</button>
+</div>
+</div></section>
+
+<section class="screen" id="s-home"><div class="wrap">
+<div class="top"><b>SPYDER <span style="color:var(--ac)">MODZ</span></b><button class="ghost" id="out">Salir</button></div>
+<div class="card"><div class="lbl">Tu acceso</div><div id="k-left" style="font-size:19px;font-weight:700">—</div></div>
+<div class="card"><div class="lbl">Tu celular</div><div id="d-main" style="font-size:17px;font-weight:700">Detectando…</div><div class="note" id="d-sub" style="margin-top:4px"></div></div>
+<h2 style="margin:0 0 12px;font-size:20px">¿Qué quieres hacer?</h2>
+<button class="card menu" id="go-sensi"><div class="ic">🎯</div><div><h3>Generador de sensibilidad</h3><p>Rusher, soporte o sniper, con o sin DPI.</p></div></button>
+<button class="card menu" id="go-hud"><div class="ic">🎮</div><div><h3>Generador de HUD</h3><p>Botones para 2, 3, 4 y 6 dedos.</p></div></button>
+<button class="card menu" id="go-z"><div class="ic">🚀</div><div><h3>Sensi+ Z</h3><p>Sensibilidad para subir la mira y headtrick.</p></div></button>
+<button class="card menu" id="go-fps"><div class="ic">⚡</div><div><h3>FPS Boost</h3><p>Ajustes y pasos para que el juego corra más fluido.</p></div></button>
+<button class="card menu hide" id="go-ch"><div class="ic">📣</div><div><h3>Canal Spyder Modz</h3><p>Novedades y avisos.</p></div></button>
+<button class="card menu hide" id="go-ch2"><div class="ic">📣</div><div><h3>Canal Sasuke</h3><p>Novedades y avisos.</p></div></button>
+<button class="card menu" id="go-fav"><div class="ic">⭐</div><div><h3>Favoritos</h3><p>Tus sensibilidades y HUD guardados.</p></div></button>
+<div class="card menu soon"><div class="ic">⚙️</div><div><h3>Más herramientas</h3><p>Pronto.</p></div></div>
+</div></section>
+
+<section class="screen" id="s-sensi"><div class="wrap">
+<div class="top"><button class="ghost" id="back">← Menú</button><b>Sensibilidad</b></div>
+<div class="card"><div class="lbl">Rol</div>
+<div class="seg" id="role"><button data-v="rusher" class="on">Rusher</button><button data-v="soporte">Soporte</button><button data-v="sniper">Sniper</button></div></div>
+<div class="card"><div class="lbl">Modo</div>
+<div class="seg" id="mode"><button data-v="br" class="on">BR</button><button data-v="cs">Clash Squad</button></div></div>
+<div class="card"><div class="lbl">DPI</div>
+<div class="seg" id="dpi"><button data-v="sin" class="on">Sin DPI</button><button data-v="con">Con DPI</button></div>
+<input type="number" id="dpiv" class="hide" inputmode="numeric" placeholder="Tu DPI (ej. 400, 800, 1200)" min="200" max="3000">
+<p class="note" id="s-auto" style="margin:10px 0 0"></p></div>
+<div class="card"><div class="lbl">Escala máxima</div><div class="seg" id="sc-s"><button data-v="100">Hasta 100</button><button data-v="200" class="on">Hasta 200</button></div></div>
+<button class="go" id="gen" style="margin-top:0;margin-bottom:14px">Generar sensibilidad</button>
+<div id="res" class="card hide">
+<div class="lbl" id="title"></div>
+<div id="rows"></div>
+<div class="sec"><button id="copy">Copiar valores</button><button id="again">Variar un poco</button></div>
+<button class="ghost" id="fav-s" style="margin-top:10px;width:100%">⭐ Guardar en favoritos</button>
+<p class="note" id="note" style="margin-top:12px"></p>
+</div>
+</div></section>
+
+<section class="screen" id="s-hud"><div class="wrap">
+<div class="top"><button class="ghost" id="back5">← Menú</button><b>Generador de HUD</b></div>
+<div class="card"><div class="lbl">Dedos</div>
+<div class="seg" id="h-f"><button data-v="2" class="on">2 dedos</button><button data-v="3">3 dedos</button><button data-v="4">4 dedos</button><button data-v="5">5 dedos</button><button data-v="6">6 dedos</button></div>
+<div class="lbl" style="margin-top:14px">Mano</div>
+<div class="seg" id="h-m"><button data-v="d" class="on">Diestro</button><button data-v="z">Zurdo</button></div></div>
+<div class="card"><div class="lbl" id="h-title"></div>
+<div class="hud" id="h-view"></div>
+<p class="note" id="h-desc" style="margin:10px 0 0"></p></div>
+<div class="card"><div class="lbl">Prueba tamaño y opacidad (vista previa)</div>
+<div class="rh"><span>Tamaño de botones</span><b id="h-szv">100 %</b></div>
+<input type="range" id="h-sz" min="70" max="130" value="100">
+<div class="rh" style="margin-top:12px"><span>Opacidad</span><b id="h-opv">55 %</b></div>
+<input type="range" id="h-op" min="30" max="100" value="55"></div>
+<div class="card"><div class="lbl">Quién toca qué (toca uno para verlo)</div><div id="h-leg"></div>
+<button class="ghost" id="h-copy" style="margin-top:12px;width:100%">Copiar guía</button>
+<button class="ghost" id="fav-h" style="margin-top:8px;width:100%">⭐ Guardar en favoritos</button></div>
+<div class="card"><div class="lbl">Tamaño y opacidad sugeridos</div>
+<ul class="st"><li>Disparo: tamaño 60–75 %.</li><li>Salto, agacharse y mira: tamaño 40–50 %.</li><li>Opacidad: 40–60 % para ver el campo sin perder los botones.</li><li>En Free Fire: Ajustes → Controles → Personalizar, y copia esta distribución.</li></ul></div>
+</div></section>
+
+<section class="screen" id="s-z"><div class="wrap">
+<div class="top"><button class="ghost" id="back4">← Menú</button><b>Sensi+ Z</b></div>
+<p class="note" id="z-auto" style="margin:0 0 12px"></p>
+<div class="card"><div class="lbl">Rol</div>
+<div class="seg" id="z-role"><button data-v="rusher" class="on">Rusher</button><button data-v="soporte">Soporte</button><button data-v="sniper">Sniper</button></div></div>
+<div class="card"><div class="lbl">Escala máxima</div><div class="seg" id="sc-z"><button data-v="100">Hasta 100</button><button data-v="200" class="on">Hasta 200</button></div></div>
+<button class="go" id="z-gen" style="margin-top:0;margin-bottom:14px">Generar Sensi+ Z</button>
+<div id="z-res" class="hide">
+<div class="card"><div class="lbl">Sensibilidad Z (más rápida para subir la mira)</div><div id="z-rows"></div></div>
+<button class="ghost" id="fav-z" style="width:100%;margin-bottom:12px">⭐ Guardar en favoritos</button>
+<div class="card"><div class="lbl">Headtrick paso a paso</div>
+<ol class="st"><li>Apunta al pecho del rival, no a la cabeza.</li><li>Empieza a disparar y desliza el dedo hacia arriba con suavidad.</li><li>Frena el dedo cuando la mira llegue a la cabeza.</li><li>Suelta el gatillo y repite en ráfagas cortas.</li></ol></div>
+<div class="card"><div class="lbl">Ayudas para levantar la mira</div>
+<ul class="st"><li>Pon el botón de disparo donde tu dedo llegue sin esfuerzo.</li><li>Si te pasas de la cabeza, baja la sensibilidad del punto rojo 2 o 3 puntos.</li><li>Si te quedas corto, súbela 2 o 3 puntos.</li><li>Practica 10 minutos en el campo de entrenamiento antes de jugar.</li></ul></div>
+</div>
+<div class="card"><div class="lbl">Ir al juego</div>
+<div class="seg" id="z-ver"><button data-v="ff" class="on">Free Fire</button><button data-v="max">Free Fire MAX</button></div>
+<button class="go" id="z-open">Aplicar y abrir Free Fire</button>
+<p class="note" id="z-msg" style="margin-top:10px">Este botón solo abre el juego (en Android). No modifica nada: los valores los pones tú en Ajustes de Free Fire.</p>
+</div>
+</div></section>
+
+<section class="screen" id="s-fav"><div class="wrap">
+<div class="top"><button class="ghost" id="back6">← Menú</button><b>Favoritos</b></div>
+<div id="fav-list"></div>
+</div></section>
+
+<section class="screen" id="s-fps"><div class="wrap">
+<div class="top"><button class="ghost" id="back2">← Menú</button><b>FPS Boost</b></div>
+<div class="card"><div class="lbl">RAM de tu celular</div>
+<div class="seg" id="f-ram"><button data-v="0" class="on">2 GB o menos</button><button data-v="1">3–4 GB</button><button data-v="2">6 GB</button><button data-v="3">8 GB o más</button></div>
+<p class="note" id="f-auto" style="margin:10px 0 0"></p></div>
+<div class="card"><div class="lbl">Prioridad</div>
+<div class="seg" id="f-goal"><button data-v="0" class="on">Máximo FPS</button><button data-v="1">Equilibrado</button><button data-v="2">Mejor calidad</button></div></div>
+<button class="go" id="f-gen" style="margin-top:0;margin-bottom:14px">Ver ajustes recomendados</button>
+<div id="f-res" class="card hide">
+<div class="lbl">Ajustes dentro de Free Fire</div>
+<div id="f-set"></div>
+<div class="lbl" style="margin-top:16px">Antes de jugar</div>
+<div id="f-tips"></div>
+<p class="note" style="margin-top:10px">Esta guía no modifica tu celular: son ajustes que haces tú. Si una opción no aparece en tu equipo, déjala en el valor más bajo disponible.</p>
+</div>
+</div></section>
+
+<section class="screen" id="s-admin"><div class="wrap">
+<div class="top"><b>Panel de Keys</b><button class="ghost" id="a-out">Salir</button></div>
+<div class="card">
+<div class="lbl">Generar keys</div>
+<input id="a-label" type="text" placeholder="Nota o cliente (opcional)">
+<div class="lbl" style="margin-top:14px">Duración</div>
+<div class="seg" id="a-dur"><button data-v="1" class="on">1 día</button><button data-v="3">3 días</button><button data-v="6">6 días</button><button data-v="0">Perma</button></div>
+<div class="lbl" style="margin-top:14px">Límite de dispositivos</div>
+<div class="seg" id="a-dev"><button data-v="1" class="on">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button></div>
+<div class="lbl" style="margin-top:14px">Cantidad de keys</div>
+<div class="seg" id="a-qty"><button data-v="1" class="on">1</button><button data-v="5">5</button><button data-v="10">10</button></div>
+<button class="go" id="a-gen">Generar</button>
+<p class="err" id="a-err"></p>
+</div>
+<div class="card"><div class="lbl">Resumen</div><div id="a-sum"></div></div>
+<div class="card"><div class="lbl">Canal Spyder Modz (enlace)</div>
+<input id="a-ch" type="text" placeholder="https://t.me/… o https://chat.whatsapp.com/…" autocapitalize="none">
+<button class="go" id="a-chs" style="margin-top:10px">Guardar enlace</button>
+<p class="err" id="a-chm"></p></div>
+<div class="card"><div class="lbl">Canal Sasuke (enlace)</div>
+<input id="a-ch2" type="text" placeholder="https://t.me/… o https://chat.whatsapp.com/…" autocapitalize="none">
+<button class="go" id="a-chs2" style="margin-top:10px">Guardar enlace</button>
+<p class="err" id="a-chm2"></p></div>
+<div class="card"><div class="lbl" id="a-count">Keys</div>
+<div class="seg" id="a-flt"><button data-v="all" class="on">Todas</button><button data-v="act">Activas</button><button data-v="exp">Vencidas</button><button data-v="free">Sin usar</button></div>
+<div id="a-list" style="margin-top:8px"></div>
+<button class="ghost" id="a-copyall" style="margin-top:12px;width:100%">Copiar keys activas</button></div>
+</div></section>
+
+<button id="snd" class="ghost" aria-label="Sonido" style="position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:5;border-radius:50%;width:44px;height:44px;padding:0;font-size:18px">🔊</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ---------- Fondo 3D ---------- */
+(function(){
+  if(typeof THREE==='undefined')return;
+  var cv=document.getElementById('bg');
+  var r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false});
+  r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  r.setClearColor(0x000000,1);
+  var sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.1,100);
+  cam.position.z=14;
+  var cols=[0x8b5cff,0x27d3ff,0xffffff,0x4f7cff];
+  var geos=[new THREE.IcosahedronGeometry(1.2,0),new THREE.OctahedronGeometry(1.3,0),new THREE.TorusKnotGeometry(.8,.28,80,10),new THREE.BoxGeometry(1.6,1.6,1.6),new THREE.TorusGeometry(1,.3,10,32),new THREE.TetrahedronGeometry(1.4,0)];
+  var objs=[];
+  for(var i=0;i<16;i++){
+    var m=new THREE.Mesh(geos[i%geos.length],new THREE.MeshBasicMaterial({color:cols[i%cols.length],wireframe:true,transparent:true,opacity:.75}));
+    m.position.set((Math.random()-.5)*26,(Math.random()-.5)*16,(Math.random()-.5)*14-2);
+    var s=.6+Math.random()*1.1;m.scale.set(s,s,s);
+    m.userData={rx:(Math.random()-.5)*.02,ry:(Math.random()-.5)*.02,fy:Math.random()*6,sp:.3+Math.random()*.5,y0:m.position.y};
+    sc.add(m);objs.push(m);
+  }
+  var N=500,pos=new Float32Array(N*3);
+  for(var j=0;j<N*3;j++)pos[j]=(Math.random()-.5)*50;
+  var pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  var pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0x8899aa,size:.06}));
+  sc.add(pts);
+  var mx=0,my=0;
+  window.addEventListener('pointermove',function(e){mx=(e.clientX/innerWidth-.5);my=(e.clientY/innerHeight-.5)});
+  function size(){r.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+  window.addEventListener('resize',size);size();
+  var t=0,run=true;
+  document.addEventListener('visibilitychange',function(){run=!document.hidden;if(run)loop()});
+  function loop(){
+    if(!run)return;
+    t+=.01;
+    objs.forEach(function(o){var d=o.userData;o.rotation.x+=d.rx+.003;o.rotation.y+=d.ry+.003;o.position.y=d.y0+Math.sin(t*d.sp+d.fy)*1.2});
+    pts.rotation.y+=.0006;
+    cam.position.x+=(mx*3-cam.position.x)*.03;
+    cam.position.y+=(-my*2-cam.position.y)*.03;
+    cam.lookAt(0,0,0);
+    r.render(sc,cam);
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* ---------- Navegación y acceso por Key ---------- */
+var $=function(id){return document.getElementById(id)};
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+var mem={},dbP=null,userP=null;
+function getDb(){
+  if(!dbP)dbP=(window.claude&&claude.use)?claude.use('db').catch(function(){return null}):Promise.resolve(null);
+  return Promise.race([dbP,new Promise(function(r){setTimeout(function(){r(null)},10000)})]);
+}
+function isOwner(){
+  if(!userP)userP=(window.claude&&claude.use)?claude.use('user').catch(function(){return null}):Promise.resolve(null);
+  return userP.then(function(u){return u?u.isOwner():false}).catch(function(){return false});
+}
+function sha(s){
+  return crypto.subtle.digest('SHA-256',new TextEncoder().encode('spyder:'+s)).then(function(b){
+    return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
+  });
+}
+function show(name){
+  ['login','home','sensi','fps','z','hud','fav','admin'].forEach(function(n){$('s-'+n).classList.toggle('on',n===name)});
+  window.scrollTo(0,0);
+}
+function session(){return store('sp_h')||mem.h||null}
+function setSession(h){mem.h=h;store('sp_h',h)}
+function route(){
+  var h=(location.hash||'').replace('#','');
+  if(h==='admin'){
+    isOwner().then(function(o){if(o){show('admin');loadKeys();loadCfg()}else{show(session()?'home':'login')}});
+    return;
+  }
+  if(!session()){show('login');return}
+  if(!verified){
+    show('login');$('err').textContent='Verificando…';
+    checkKey(session()).then(function(r){
+      if(r==='ok'){verified=true;$('err').textContent='';route()}
+      else{mem.h=null;store('sp_h',null);$('err').textContent=MSG[r]||MSG.bad}
+    });
+    return;
+  }
+  var tg=['sensi','fps','z','hud','fav'].indexOf(h)>-1?h:'home';
+  show(tg);
+  if(tg==='home'){renderKeyInfo();loadChannel()}
+  if(tg==='fav')renderFav();
+}
+window.addEventListener('hashchange',route);
+
+var verified=false,kexp=0;
+var MSG={bad:'Key inválida o desactivada.',exp:'Esta Key ya venció.',full:'Esta Key ya alcanzó su límite de dispositivos.',nodb:'No se pudo verificar la Key. Revisa tu conexión e inténtalo de nuevo.'};
+function deviceId(){
+  var d=store('sp_dev')||mem.d;
+  if(!d){var a=new Uint8Array(12);crypto.getRandomValues(a);d=Array.prototype.map.call(a,function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+  mem.d=d;store('sp_dev',d);return d;
+}
+function checkKey(h){
+  return getDb().then(function(db){
+    if(!db)return 'nodb';
+    return db.doc('keys/'+h).get().then(function(s){
+      if(!s.exists)return 'bad';
+      var k=s.data();
+      kexp=k.exp||0;
+      if(k.exp&&Date.now()>k.exp)return 'exp';
+      var max=k.max||0;
+      if(!max)return 'ok';
+      var id=h.slice(0,20)+'_'+deviceId();
+      return db.doc('dev/'+id).get().then(function(d){
+        if(d.exists)return 'ok';
+        return db.collection('dev').where('h','==',h).get().then(function(q){
+          if(q.docs.length>=max)return 'full';
+          return db.doc('dev/'+id).set({h:h,t:Date.now(),d:devLabel()}).then(function(){return 'ok'},function(){return 'ok'});
+        });
+      });
+    }).catch(function(){return 'nodb'});
+  });
+}
+$('enter').onclick=function(){
+  var raw=$('k').value.trim(),e=$('err'),btn=$('enter');
+  e.textContent='';
+  var m=/^spyder(\d{6})$/i.exec(raw);
+  if(!m){e.textContent='La Key tiene el formato Spyder123456.';return}
+  var key='Spyder'+m[1];
+  btn.disabled=true;btn.textContent='Verificando…';
+  sha(key).then(function(h){return checkKey(h).then(function(r){
+    btn.disabled=false;btn.textContent='Entrar';
+    if(r==='ok'){setSession(h);verified=true;sfx('ok');$('k').value='';location.hash='#home';route()}
+    else e.textContent=MSG[r]||MSG.bad;
+  })});
+};
+function logout(){mem.h=null;verified=false;store('sp_h',null);location.hash='';route()}
+$('out').onclick=logout;$('a-out').onclick=logout;
+$('go-sensi').onclick=function(){location.hash='#sensi'};
+$('back').onclick=function(){location.hash='#home'};
+$('go-fps').onclick=function(){location.hash='#fps'};
+$('go-z').onclick=function(){location.hash='#z'};
+$('go-hud').onclick=function(){location.hash='#hud'};
+$('go-fav').onclick=function(){location.hash='#fav'};
+$('back6').onclick=function(){location.hash='#home'};
+$('back5').onclick=function(){location.hash='#home'};
+$('back4').onclick=function(){location.hash='#home'};
+$('back2').onclick=function(){location.hash='#home'};
+
+/* ---------- Panel del dueño ---------- */
+var qty=1,dur=1,dev=1;
+function pick(id,fn){
+  var el=$(id);
+  el.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    [].forEach.call(el.children,function(c){c.classList.remove('on')});
+    b.classList.add('on');fn(parseInt(b.dataset.v,10));
+  });
+}
+pick('a-qty',function(v){qty=v});pick('a-dur',function(v){dur=v});pick('a-dev',function(v){dev=v});
+function rnd6(){var a=new Uint32Array(1);crypto.getRandomValues(a);return ('00000'+(a[0]%1000000)).slice(-6)}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(ms){return new Date(ms).toLocaleString('es',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+var ROWS=[],flt='all';
+function renderKeys(){
+  var now=Date.now();
+  var rows=ROWS.filter(function(r){
+    var ex=r.exp&&now>r.exp,used=r.ids.length>0;
+    if(flt==='act')return !ex;
+    if(flt==='exp')return !!ex;
+    if(flt==='free')return !used&&!ex;
+    return true;
+  });
+  var el=$('a-list');
+  el._rows=rows;
+  if(!rows.length){el.innerHTML='<p class="note">No hay keys en este filtro.</p>';return}
+  el.innerHTML=rows.map(function(r,i){
+    var ex=r.exp&&now>r.exp;
+    var vence=r.exp?(ex?'Vencida el '+fmt(r.exp):'Vence '+fmt(r.exp)):'Permanente';
+    var disp='Dispositivos: '+r.ids.length+'/'+(r.max||'∞')+(r.names&&r.names.length?' ('+r.names.map(esc).join(', ')+')':'');
+    var us=r.ids.length?'Usada':'Sin usar';
+    return '<div class="krow"><code>'+esc(r.id)+'<small>'+esc(r.label?r.label+' · ':'')+us+' · '+vence+' · '+disp+'</small></code><button data-a="c" data-i="'+i+'">Copiar</button>'+(r.max?'<button data-a="r" data-i="'+i+'">Reiniciar</button>':'')+'<button data-a="d" data-i="'+i+'">Borrar</button></div>';
+  }).join('');
+}
+function loadKeys(){
+  getDb().then(function(db){
+    if(!db){$('a-err').textContent='No hay conexión con la base de datos.';return}
+    return Promise.all([db.collection('admin_keys').get(),db.collection('dev').get()]).then(function(rs){
+      var devs={},nms={};
+      rs[1].docs.forEach(function(d){var x=d.data(),h=x.h;(devs[h]=devs[h]||[]).push(d.id);if(x.d)(nms[h]=nms[h]||[]).push(x.d)});
+      ROWS=rs[0].docs.map(function(d){var x=d.data();return {id:d.id,label:x.label||'',c:x.c||0,h:x.h,exp:x.exp||0,max:x.max||0,ids:devs[x.h]||[],names:nms[x.h]||[]}}).sort(function(a,b){return b.c-a.c});
+      var now=Date.now(),act=0,exp=0,used=0,free=0,perma=0;
+      ROWS.forEach(function(r){
+        var ex=r.exp&&now>r.exp;
+        if(ex)exp++;else act++;
+        if(r.ids.length)used++;else if(!ex)free++;
+        if(!r.exp)perma++;
+      });
+      $('a-count').textContent='Keys: '+ROWS.length;
+      var sm=[['Total',ROWS.length],['Activas',act],['Vencidas',exp],['Usadas (con dispositivo)',used],['Sin usar',free],['Permanentes',perma]];
+      $('a-sum').innerHTML=sm.map(function(x){return '<div class="kv"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join('');
+      renderKeys();
+    });
+  }).catch(function(){$('a-err').textContent='No se pudo leer la lista.'});
+}
+$('a-flt').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  [].forEach.call($('a-flt').children,function(c){c.classList.remove('on')});
+  b.classList.add('on');flt=b.dataset.v;renderKeys();
+});
+$('a-copyall').onclick=function(){
+  var t=ROWS.filter(function(r){return !(r.exp&&Date.now()>r.exp)}).map(function(r){return r.id}).join('\n'),b=$('a-copyall');
+  if(!t){b.textContent='No hay keys activas';return}
+  try{navigator.clipboard.writeText(t).then(function(){b.textContent='¡Copiadas!';setTimeout(function(){b.textContent='Copiar keys activas'},1500)})}catch(e){b.textContent='No se pudo copiar'}
+};
+$('a-list').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var r=$('a-list')._rows[+b.dataset.i],act=b.dataset.a;
+  if(act==='c'){try{navigator.clipboard.writeText(r.id);b.textContent='¡Listo!'}catch(x){}return}
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro?';return}
+  getDb().then(function(db){
+    var jobs=r.ids.map(function(i){return db.doc('dev/'+i).delete()});
+    if(act==='d'){jobs.push(db.doc('keys/'+r.h).delete());jobs.push(db.doc('admin_keys/'+r.id).delete())}
+    return Promise.all(jobs);
+  }).then(loadKeys).catch(function(){$('a-err').textContent='No se pudo completar la acción.'});
+});
+$('a-gen').onclick=function(){
+  var er=$('a-err'),btn=$('a-gen');er.textContent='';btn.disabled=true;
+  var label=$('a-label').value.trim().slice(0,60);
+  var exp=dur?Date.now()+dur*86400000:0;
+  getDb().then(function(db){
+    if(!db)throw new Error('db');
+    var made=0;
+    function one(){
+      if(made>=qty)return Promise.resolve();
+      var key='Spyder'+rnd6();
+      return sha(key).then(function(h){
+        return db.doc('keys/'+h).get().then(function(s){
+          if(s.exists)return one();
+          var now=Date.now();
+          return db.doc('keys/'+h).set({c:now,exp:exp,max:dev}).then(function(){
+            return db.doc('admin_keys/'+key).set({label:label,c:now+made,h:h,exp:exp,max:dev});
+          }).then(function(){made++;return one()});
+        });
+      });
+    }
+    return one();
+  }).then(function(){btn.disabled=false;loadKeys()}).catch(function(){btn.disabled=false;er.textContent='No se pudieron generar las keys.'});
+};
+
+/* ---------- Generador de sensibilidad ---------- */
+var S={role:'rusher',mode:'br',dpi:'sin'},last=null,jit=0;
+var BASE={rusher:[96,94,90,86,72,82],soporte:[88,86,80,76,66,76],sniper:[80,78,74,70,58,70]};
+var NAMES=['General','Punto rojo','Mira 2x','Mira 4x','Mira AWM','Cámara libre'];
+var RN={rusher:'Rusher',soporte:'Soporte',sniper:'Sniper'};
+function seg(id,key){
+  var el=$(id);
+  el.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    [].forEach.call(el.children,function(c){c.classList.remove('on')});
+    b.classList.add('on');S[key]=b.dataset.v;
+    if(key==='dpi')$('dpiv').classList.toggle('hide',S.dpi!=='con');
+  });
+}
+seg('role','role');seg('mode','mode');seg('dpi','dpi');
+function clamp(n){return Math.max(5,Math.min(100,Math.round(n)))}
+var SC=parseInt(store('sp_sc'),10)===100?100:200;
+function sc(x){return Math.round(x*SC/100)}
+function calc(){
+  var v=BASE[S.role].slice();
+  if(S.mode==='cs')v=v.map(function(x,i){return i===0?x-2:x+(i<4?2:1)});
+  var d=0;
+  if(S.dpi==='con'){
+    var dp=parseInt($('dpiv').value,10);
+    if(dp>=200){d=Math.round(-12*Math.log2(dp/400));d=Math.max(-25,Math.min(15,d))}
+  }
+  return v.map(function(x,i){var j=jit?((Math.sin((i+1)*jit*7.3)*3)|0):0;return sc(clamp(x+d+j))});
+}
+function render(){
+  last=calc();
+  $('title').textContent=RN[S.role]+' · '+(S.mode==='br'?'BR':'Clash Squad')+' · '+(S.dpi==='con'?'Con DPI':'Sin DPI');
+  var h='';last.forEach(function(x,i){h+='<div class="row"><div class="rh"><span>'+NAMES[i]+'</span><b>'+x+'</b></div><div class="bar"><i style="width:'+(x*100/SC)+'%"></i></div></div>'});
+  $('rows').innerHTML=h;
+  $('note').textContent='Ajusta ±3 puntos hasta que se sienta cómoda. '+(S.dpi==='con'?'Un DPI más alto baja la sensibilidad recomendada.':'Sin DPI se usa un valor estándar de pantalla.');
+  $('res').classList.remove('hide');
+}
+$('gen').onclick=function(){jit=0;render();$('res').scrollIntoView({behavior:'smooth'})};
+$('again').onclick=function(){jit=Math.random()*5+1;render()};
+$('copy').onclick=function(){
+  if(!last)return;
+  var t=NAMES.map(function(n,i){return n+': '+last[i]}).join('\n'),b=$('copy');
+  try{navigator.clipboard.writeText(t).then(function(){b.textContent='¡Copiado!';setTimeout(function(){b.textContent='Copiar valores'},1500)})}catch(e){b.textContent='No se pudo copiar'}
+};
+
+/* ---------- FPS Boost ---------- */
+var F={ram:0,goal:0};
+function fseg(id,key){
+  var el=$(id);
+  el.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    [].forEach.call(el.children,function(c){c.classList.remove('on')});
+    b.classList.add('on');F[key]=parseInt(b.dataset.v,10);
+  });
+}
+fseg('f-ram','ram');fseg('f-goal','goal');
+var GFX=[['Fluido','Fluido','Fluido'],['Fluido','Fluido','Estándar'],['Fluido','Estándar','Estándar'],['Estándar','Estándar','Ultra']];
+var FPSV=[['Medio','Medio','Medio'],['Alto','Alto','Medio'],['Alto','Alto','Alto'],['Máximo disponible','Máximo disponible','Máximo disponible']];
+var TIPS=['Cierra las apps que estén abiertas en segundo plano','Desactiva el ahorro de batería','Deja al menos 2 GB de almacenamiento libre','Actualiza Free Fire y el sistema del celular','No juegues cargando y deja enfriar el celular si se calienta','Usa una red Wi-Fi o de datos estable para bajar el ping','Reinicia el celular antes de una sesión larga'];
+$('f-gen').onclick=function(){
+  var r=F.ram,g=F.goal;
+  var rows=[['Gráficos',GFX[r][g]],['Fotogramas (FPS)',FPSV[r][g]],['Sombras',(g===2&&r>=2)?'Encendidas':'Apagadas'],['Ahorro de batería','Apagado']];
+  $('f-set').innerHTML=rows.map(function(x){return '<div class="kv"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join('');
+  $('f-tips').innerHTML=tipsFor().map(function(t){return '<label class="tip"><input type="checkbox"><span>'+t+'</span></label>'}).join('');
+  $('f-res').classList.remove('hide');
+  $('f-res').scrollIntoView({behavior:'smooth'});
+};
+
+/* ---------- Sensi+ Z ---------- */
+var Z={role:'rusher',ver:'ff'};
+function zseg(id,key){
+  var el=$(id);
+  el.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    [].forEach.call(el.children,function(c){c.classList.remove('on')});
+    b.classList.add('on');Z[key]=b.dataset.v;
+  });
+}
+zseg('z-role','role');zseg('z-ver','ver');
+var ZB=[4,5,2,2,0,2];
+function zRender(){
+  var dz=(DEV&&DEV.dpi)?Math.max(-25,Math.min(15,Math.round(-12*Math.log2(DEV.dpi/400)))):0;
+  var v=BASE[Z.role].map(function(x,i){return sc(Math.max(5,Math.min(100,x+ZB[i]+dz)))});zv=v;
+  $('z-rows').innerHTML=v.map(function(x,i){return '<div class="row"><div class="rh"><span>'+NAMES[i]+'</span><b>'+x+'</b></div><div class="bar"><i style="width:'+(x*100/SC)+'%"></i></div></div>'}).join('');
+  $('z-res').classList.remove('hide');
+}
+$('z-gen').onclick=function(){zRender();$('z-res').scrollIntoView({behavior:'smooth'})};
+$('z-open').onclick=function(){
+  var pkg=Z.ver==='max'?'com.dts.freefiremax':'com.dts.freefireth';
+  var m=$('z-msg');
+  if(DEV.os==='ios'){m.textContent='En iPhone no se puede abrir el juego desde aquí. Ábrelo desde tu pantalla de inicio.';return}
+  if(DEV.os==='otro'){m.textContent='Este botón funciona desde un celular Android.';return}
+  m.textContent='Abriendo Free Fire…';
+  location.href='intent://#Intent;package='+pkg+';end';
+  setTimeout(function(){m.textContent='Si no se abrió, ábrelo desde tu pantalla de inicio. Este botón funciona en Android.'},2500);
+};
+
+/* ---------- Generador de HUD ---------- */
+var H={f:'2',m:'d'};
+var FC={pi:['Pulgar izquierdo','#27d3ff'],pd:['Pulgar derecho','#8b5cff'],ii:['Índice izquierdo','#5bff9a'],id:['Índice derecho','#ffd24a'],mi:['Medio izquierdo','#ff6bd6'],md:['Medio derecho','#ff6b6b']};
+var IC={Disp:'◉',Salto:'▲',Agach:'▼',Mira:'⌖',Recar:'↻',Gran:'●',Cura:'✚',Arma:'⇄'};
+/* [nombre, clave, x, y, diámetro, dedo] */
+var HL={
+'2':{d:'Solo con los pulgares. Ideal para empezar.',b:[['Movimiento','MOV',15,68,20,'pi'],['Curar','Cura',40,87,7,'pi'],['Disparo','Disp',86,62,15,'pd'],['Salto','Salto',93,35,9,'pd'],['Agacharse','Agach',76,84,8,'pd'],['Mira','Mira',70,58,8,'pd'],['Recargar','Recar',62,28,7,'pd'],['Granada','Gran',82,16,7,'pd'],['Cambiar arma','Arma',54,87,7,'pd']]},
+'3':{d:'Pulgares para moverte y mirar, y el índice izquierdo dispara.',b:[['Movimiento','MOV',14,70,20,'pi'],['Curar','Cura',36,87,7,'pi'],['Disparo','Disp',27,38,11,'ii'],['Salto','Salto',93,33,9,'pd'],['Agacharse','Agach',78,84,8,'pd'],['Mira','Mira',70,60,8,'pd'],['Recargar','Recar',58,26,7,'pd'],['Granada','Gran',82,16,7,'pd'],['Cambiar arma','Arma',54,87,7,'pd']]},
+'4':{d:'Los dos índices disparan y los pulgares mueven y apuntan.',b:[['Movimiento','MOV',14,70,20,'pi'],['Curar','Cura',36,87,7,'pi'],['Disparo izq.','Disp',7,30,11,'ii'],['Disparo der.','Disp',93,30,11,'id'],['Salto','Salto',90,56,9,'pd'],['Agacharse','Agach',78,84,8,'pd'],['Mira','Mira',70,60,8,'pd'],['Recargar','Recar',60,80,7,'pd'],['Granada','Gran',80,14,7,'pd'],['Cambiar arma','Arma',48,87,7,'pd']]},
+'5':{d:'Los dos índices disparan, los pulgares mueven y saltan, y el dedo medio derecho se encarga de mira, recarga y granada.',b:[['Movimiento','MOV',14,71,20,'pi'],['Curar','Cura',38,87,7,'pi'],['Disparo izq.','Disp',7,32,11,'ii'],['Disparo der.','Disp',93,32,11,'id'],['Salto','Salto',90,58,9,'pd'],['Agacharse','Agach',78,84,8,'pd'],['Cambiar arma','Arma',50,87,7,'pd'],['Mira','Mira',80,16,8,'md'],['Recargar','Recar',68,16,8,'md'],['Granada','Gran',56,16,8,'md']]},
+'6':{d:'Los dos índices disparan y los dedos medios se encargan de salto, agacharse, curar, mira, recarga y granada.',b:[['Movimiento','MOV',14,72,20,'pi'],['Disparo izq.','Disp',7,34,11,'ii'],['Disparo der.','Disp',93,34,11,'id'],['Salto','Salto',20,16,8,'mi'],['Agacharse','Agach',32,16,8,'mi'],['Curar','Cura',44,16,8,'mi'],['Granada','Gran',56,16,8,'md'],['Recargar','Recar',68,16,8,'md'],['Mira','Mira',80,16,8,'md'],['Cambiar arma','Arma',50,87,7,'pd']]}
+};
+function hseg(id,key){
+  var el=$(id);
+  el.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    [].forEach.call(el.children,function(c){c.classList.remove('on')});
+    b.classList.add('on');H[key]=b.dataset.v;renderHud();
+  });
+}
+hseg('h-f','f');hseg('h-m','m');
+function adj(){
+  var v=$('h-view');
+  v.style.setProperty('--sc',$('h-sz').value/100);
+  v.style.setProperty('--op',$('h-op').value/100);
+  $('h-szv').textContent=$('h-sz').value+' %';
+  $('h-opv').textContent=$('h-op').value+' %';
+}
+$('h-sz').addEventListener('input',adj);$('h-op').addEventListener('input',adj);
+function flash(i){
+  var el=$('h-view').querySelector('.hb[data-i="'+i+'"]');if(!el)return;
+  el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl');
+}
+function renderHud(){
+  var L=HL[H.f],mir=H.m==='z';
+  $('h-title').textContent=H.f+' dedos · '+(mir?'Zurdo':'Diestro');
+  $('h-desc').textContent=L.d;
+  $('h-view').innerHTML='<div class="mm"></div><div class="hp"><i></i></div>'+L.b.map(function(x,i){
+    var px=mir?100-x[2]:x[2],c=FC[x[5]][1],joy=x[1]==='MOV';
+    return '<div class="hb'+(joy?' joy':'')+'" data-i="'+i+'" title="'+x[0]+'" style="left:'+px+'%;top:'+x[3]+'%;width:calc('+x[4]+'% * var(--sc,1));border-color:'+c+';background-color:'+c+'33">'+(joy?'<span></span>':IC[x[1]])+'</div>';
+  }).join('');
+  $('h-leg').dataset.n=L.b.length;
+  var lg=$('h-leg');
+  lg.innerHTML=L.b.map(function(x,i){
+    return '<div class="leg" data-i="'+i+'"><i style="background:'+FC[x[5]][1]+'"></i><span>'+x[0]+'</span><em>'+FC[x[5]][0]+'</em></div>';
+  }).join('');
+  adj();
+}
+$('h-leg').addEventListener('click',function(e){var r=e.target.closest('.leg');if(r)flash(r.dataset.i)});
+$('h-copy').onclick=function(){
+  var L=HL[H.f],t='HUD '+H.f+' dedos ('+(H.m==='z'?'zurdo':'diestro')+')\nTamaño: '+$('h-sz').value+' % · Opacidad: '+$('h-op').value+' %\n'+L.b.map(function(x){return x[0]+': '+FC[x[5]][0]}).join('\n');
+  var b=$('h-copy');
+  try{navigator.clipboard.writeText(t).then(function(){b.textContent='¡Copiado!';setTimeout(function(){b.textContent='Copiar guía'},1500)})}catch(e){b.textContent='No se pudo copiar'}
+};
+renderHud();
+
+/* ---------- Días de la Key y canal ---------- */
+function renderKeyInfo(){
+  var el=$('k-left');
+  if(!kexp){el.textContent='Acceso permanente';return}
+  var ms=kexp-Date.now();
+  if(ms<=0){el.textContent='Tu Key venció';return}
+  if(ms<86400000){var hh=Math.max(1,Math.ceil(ms/3600000));el.textContent='Te quedan '+hh+(hh===1?' hora':' horas');return}
+  var d=Math.ceil(ms/86400000);
+  el.textContent='Te quedan '+d+(d===1?' día':' días');
+}
+var CH={ch:{doc:'channel',url:'',inp:'a-ch',btn:'a-chs',msg:'a-chm'},ch2:{doc:'channel2',url:'',inp:'a-ch2',btn:'a-chs2',msg:'a-chm2'}};
+function loadChannel(){
+  getDb().then(function(db){
+    if(!db)return;
+    return Promise.all(Object.keys(CH).map(function(k){
+      return db.doc('config/'+CH[k].doc).get().then(function(s){
+        var u=s.exists?(s.data().url||''):'';
+        CH[k].url=/^https:\/\/\S+$/i.test(u)?u:'';
+        $('go-'+k).classList.toggle('hide',!CH[k].url);
+      });
+    }));
+  }).catch(function(){});
+}
+function loadCfg(){
+  getDb().then(function(db){
+    if(!db)return;
+    Object.keys(CH).forEach(function(k){
+      db.doc('config/'+CH[k].doc).get().then(function(s){if(s.exists)$(CH[k].inp).value=s.data().url||''}).catch(function(){});
+    });
+  }).catch(function(){});
+}
+Object.keys(CH).forEach(function(k){
+  var c=CH[k];
+  $('go-'+k).onclick=function(){var u=c.url;if(!u)return;var w=window.open(u,'_blank','noopener');if(!w)location.href=u};
+  $(c.btn).onclick=function(){
+    var u=$(c.inp).value.trim(),m=$(c.msg);
+    m.style.color='';m.textContent='';
+    if(u&&!/^https:\/\/\S+$/i.test(u)){m.textContent='El enlace debe empezar con https://';return}
+    getDb().then(function(db){
+      if(!db)throw new Error('db');
+      return u?db.doc('config/'+c.doc).set({url:u}):db.doc('config/'+c.doc).delete();
+    }).then(function(){m.style.color='var(--ac2)';m.textContent=u?'Guardado.':'Enlace quitado.'}).catch(function(){m.textContent='No se pudo guardar.'});
+  };
+});
+
+/* ---------- Escala de sensibilidad ---------- */
+function setScale(v){
+  SC=v;store('sp_sc',String(v));
+  ['sc-s','sc-z'].forEach(function(id){[].forEach.call($(id).children,function(c){c.classList.toggle('on',+c.dataset.v===v)})});
+  if(!$('res').classList.contains('hide'))render();
+  if(!$('z-res').classList.contains('hide'))zRender();
+}
+['sc-s','sc-z'].forEach(function(id){$(id).addEventListener('click',function(e){var b=e.target.closest('button');if(b)setScale(+b.dataset.v)})});
+setScale(SC);
+
+/* ---------- Spyder Modz rebotando en el login ---------- */
+(function(){
+  var b=$('bounce'),x=30,y=90,vx=110,vy=85,last=0,n=0;
+  function tick(t){
+    if($('s-login').classList.contains('on')){
+      var dt=Math.min(.05,((t-last)/1000)||0);
+      var W=innerWidth-b.offsetWidth,Hh=innerHeight-b.offsetHeight,hit=false;
+      x+=vx*dt;y+=vy*dt;
+      if(x<=0){x=0;vx=Math.abs(vx);hit=true}else if(x>=W){x=W;vx=-Math.abs(vx);hit=true}
+      if(y<=0){y=0;vy=Math.abs(vy);hit=true}else if(y>=Hh){y=Hh;vy=-Math.abs(vy);hit=true}
+      if(hit){n++;b.style.color='hsl('+(200+(n*43)%130)+',100%,70%)'}
+      b.style.transform='translate('+x+'px,'+y+'px)';
+    }
+    last=t;requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+
+/* ---------- Favoritos ---------- */
+var zv=null;
+function favs(){try{return JSON.parse(store('sp_fav')||'[]')}catch(e){return mem.fav||[]}}
+function saveFav(o){var a=favs();a.unshift(o);a=a.slice(0,30);mem.fav=a;store('sp_fav',JSON.stringify(a))}
+function favBtn(id,fn){
+  $(id).onclick=function(){
+    var o=fn();if(!o)return;
+    o.ts=Date.now();saveFav(o);
+    var b=$(id);b.textContent='¡Guardado!';
+    setTimeout(function(){b.textContent='⭐ Guardar en favoritos'},1500);
+  };
+}
+favBtn('fav-s',function(){
+  if(!last)return null;
+  return {t:'Sensibilidad',title:$('title').textContent,txt:NAMES.map(function(n,i){return n+': '+last[i]}).join('\n')};
+});
+favBtn('fav-z',function(){
+  if(!zv)return null;
+  return {t:'Sensi+ Z',title:RN[Z.role]+' · Sensi+ Z',txt:NAMES.map(function(n,i){return n+': '+zv[i]}).join('\n')};
+});
+favBtn('fav-h',function(){
+  var L=HL[H.f];
+  return {t:'HUD',title:H.f+' dedos · '+(H.m==='z'?'Zurdo':'Diestro'),txt:'Tamaño: '+$('h-sz').value+' % · Opacidad: '+$('h-op').value+' %\n'+L.b.map(function(x){return x[0]+': '+FC[x[5]][0]}).join('\n')};
+});
+function renderFav(){
+  var a=favs(),el=$('fav-list');
+  if(!a.length){el.innerHTML='<p class="note">Aún no guardaste nada. Usa el botón ⭐ en Sensibilidad, Sensi+ Z o HUD.</p>';return}
+  el.innerHTML=a.map(function(f,i){
+    return '<div class="card"><div class="lbl">'+esc(f.t)+' · '+new Date(f.ts).toLocaleDateString('es')+'</div><b>'+esc(f.title)+'</b><pre style="margin:8px 0 0;white-space:pre-wrap;font:inherit;font-size:14px;color:var(--mu)">'+esc(f.txt)+'</pre><div class="sec" style="margin-top:10px"><button data-a="c" data-i="'+i+'">Copiar</button><button data-a="d" data-i="'+i+'">Borrar</button></div></div>';
+  }).join('');
+}
+$('fav-list').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var a=favs(),f=a[+b.dataset.i];if(!f)return;
+  if(b.dataset.a==='c'){
+    try{navigator.clipboard.writeText(f.title+'\n'+f.txt);b.textContent='¡Copiado!'}catch(x){b.textContent='No se pudo copiar'}
+    return;
+  }
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro?';return}
+  a.splice(+b.dataset.i,1);mem.fav=a;store('sp_fav',JSON.stringify(a));renderFav();
+});
+
+/* ---------- Detección del celular ---------- */
+var DEV={os:'otro',ver:'',model:'',kind:'',ram:navigator.deviceMemory||0,cores:navigator.hardwareConcurrency||0,scr:''};
+(function(){
+  var ua=navigator.userAgent||'';
+  var dpr=window.devicePixelRatio||1,w=Math.round(screen.width*dpr),h=Math.round(screen.height*dpr);
+  DEV.scr=Math.min(w,h)+'×'+Math.max(w,h);
+  DEV.dpi=0;
+  if(/Android/i.test(ua)){
+    DEV.os='android';DEV.dpi=Math.round(dpr*160);
+    var m=/Android\s([\d.]+)/.exec(ua);DEV.ver=m?m[1].split('.')[0]:'';
+    var mm=/;\s*([^;)]+?)\s+Build\//.exec(ua)||/Android[^;]*;\s*([^;)]+)\)/.exec(ua);
+    DEV.model=mm?mm[1].trim():'';
+    if(DEV.model==='K'||/^Android/i.test(DEV.model))DEV.model='';
+  }else if(/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){
+    DEV.os='ios';
+    DEV.kind=/iPad/i.test(ua)||navigator.platform==='MacIntel'?'iPad':'iPhone';
+    var iv=/OS (\d+)[_\d]*/.exec(ua);DEV.ver=iv?iv[1]:'';
+  }
+  try{
+    if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){
+      navigator.userAgentData.getHighEntropyValues(['model','platformVersion']).then(function(v){
+        if(DEV.os==='android'){
+          if(v.model)DEV.model=v.model;
+          if(v.platformVersion)DEV.ver=String(v.platformVersion).split('.')[0];
+        }
+        renderDev();
+      }).catch(function(){});
+    }
+  }catch(e){}
+})();
+function devLabel(){
+  if(DEV.os==='android')return 'Android'+(DEV.model?' '+DEV.model:'');
+  if(DEV.os==='ios')return DEV.kind||'iPhone';
+  return 'Otro';
+}
+function ramTier(r){return r<=2?0:r<=4?1:r<=6?2:3}
+function renderDev(){
+  var main,sub=[];
+  if(DEV.os==='android')main='Android'+(DEV.ver?' '+DEV.ver:'')+(DEV.model?' · '+DEV.model:'');
+  else if(DEV.os==='ios')main=(DEV.kind||'iPhone')+(DEV.ver?' · iOS '+DEV.ver:'');
+  else main='No se reconoce un celular';
+  if(DEV.ram)sub.push('RAM aprox. '+DEV.ram+' GB');
+  if(DEV.cores)sub.push(DEV.cores+' núcleos');
+  if(DEV.scr)sub.push(DEV.scr);
+  $('d-main').textContent=main;
+  $('d-sub').textContent=sub.join(' · ');
+  var fa=$('f-auto');
+  if(DEV.ram){
+    F.ram=ramTier(DEV.ram);
+    [].forEach.call($('f-ram').children,function(c){c.classList.toggle('on',+c.dataset.v===F.ram)});
+    fa.textContent='Detectado en tu celular: RAM aprox. '+DEV.ram+' GB. Es una estimación: cámbiala si no coincide.';
+  }else if(DEV.os==='ios'){
+    fa.textContent='iPhone no permite leer la RAM. Elige la opción que corresponda a tu modelo.';
+  }else{
+    fa.textContent='';
+  }
+  var line=(DEV.os!=='otro')?'Detectado: '+main+(DEV.dpi?' · DPI aprox. '+DEV.dpi:''):'';
+  var sa=$('s-auto'),za=$('z-auto');
+  if(DEV.dpi){
+    S.dpi='con';
+    [].forEach.call($('dpi').children,function(c){c.classList.toggle('on',c.dataset.v==='con')});
+    $('dpiv').classList.remove('hide');
+    if(!$('dpiv').value)$('dpiv').value=DEV.dpi;
+    sa.textContent=line+'. Cambia el DPI si el tuyo es otro.';
+    za.textContent=line+'. Ajustado a tu DPI.';
+  }else if(DEV.os==='ios'){
+    sa.textContent=line+'. El iPhone no usa DPI, así que queda en Sin DPI.';
+    za.textContent=line+'.';
+  }else{sa.textContent='';za.textContent=''}
+  var zm=$('z-msg');
+  if(DEV.os==='ios')zm.textContent='En iPhone no se puede abrir el juego desde aquí: ábrelo desde tu pantalla de inicio. Los valores los pones tú en Ajustes de Free Fire.';
+}
+function tipsFor(){
+  var t=TIPS.slice();
+  if(DEV.os==='ios'){
+    t[1]='Desactiva el Modo de bajo consumo';
+    t.push('Cierra las apps del selector de apps (desliza hacia arriba)');
+  }else if(DEV.os==='android'){
+    t.push('Activa el modo Juego o Rendimiento del celular si lo tiene');
+  }
+  return t;
+}
+renderDev();
+
+/* ---------- Sonidos ---------- */
+var AC=null,snd=store('sp_snd')!=='0';
+function tone(f,t0,d,type,vol){
+  var o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t0;
+  o.type=type||'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,n);
+  g.gain.linearRampToValueAtTime(vol||.12,n+.008);
+  g.gain.exponentialRampToValueAtTime(.0001,n+d);
+  o.connect(g);g.connect(AC.destination);
+  o.start(n);o.stop(n+d+.02);
+}
+function sfx(k){
+  if(!snd)return;
+  try{
+    if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}
+    if(AC.state==='suspended')AC.resume();
+    if(k==='go'){tone(620,0,.08,'triangle',.3);tone(880,.08,.12,'triangle',.3)}
+    else if(k==='back'){tone(420,0,.09,'triangle',.28)}
+    else if(k==='ok'){tone(660,0,.1,'sine',.3);tone(880,.1,.1,'sine',.3);tone(1175,.2,.18,'sine',.3)}
+    else if(k==='err'){tone(180,0,.22,'sawtooth',.2)}
+    else{tone(1100,0,.025,'square',.16);tone(560,0,.09,'triangle',.28)}
+    if(navigator.vibrate)navigator.vibrate(k==='err'?60:8);
+  }catch(e){}
+}
+document.addEventListener('pointerdown',function(e){
+  var t=e.target.closest&&e.target.closest('button,.leg,label.tip,.krow');
+  if(!t||t.id==='snd'||t.disabled)return;
+  sfx(t.classList.contains('go')?'go':(t.classList.contains('ghost')||/^back/.test(t.id))?'back':'tap');
+},true);
+['err','a-err'].forEach(function(id){
+  var el=$(id);if(!el)return;
+  new MutationObserver(function(){var t=el.textContent;if(t&&t.indexOf('Verificando')<0)sfx('err')}).observe(el,{childList:true,characterData:true,subtree:true});
+});
+$('snd').textContent=snd?'🔊':'🔇';
+$('snd').onclick=function(){snd=!snd;store('sp_snd',snd?'1':'0');$('snd').textContent=snd?'🔊':'🔇';if(snd)sfx('tap')};
+
+route();
+</script>
+</body>
+</html>
