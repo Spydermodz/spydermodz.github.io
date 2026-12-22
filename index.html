@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Spyder Modz</title>
-<meta name="claude:search" content="Spyder Modz: app para jugadores de Free Fire con acceso por Key, menú principal y generador de sensibilidad por rol (rusher, soporte, sniper), modo BR o Clash Squad y DPI. Fondo negro con figuras 3D flotantes y estilo gamer neón para móvil. Incluye un panel privado para que el dueño genere keys.">
+<meta name="claude:search" content="Spyder Modz: app para jugadores de Free Fire con acceso por Key, menú principal y generador de sensibilidad por rol (rusher, soporte, sniper), modo BR o Clash Squad y DPI. Fondo negro con figuras 3D flotantes y estilo gamer neón para móvil.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
@@ -193,38 +193,11 @@ ul.st{margin:0;padding:0 0 0 20px;font-size:15px;line-height:1.5}
 </div>
 </div></section>
 
-<section class="screen" id="s-admin"><div class="wrap">
-<div class="top"><b>Panel de Keys</b><button class="ghost" id="a-out">Salir</button></div>
-<div class="card">
-<div class="lbl">Generar keys</div>
-<input id="a-label" type="text" placeholder="Nota o cliente (opcional)">
-<div class="lbl" style="margin-top:14px">Duración</div>
-<div class="seg" id="a-dur"><button data-v="1" class="on">1 día</button><button data-v="3">3 días</button><button data-v="6">6 días</button><button data-v="0">Perma</button></div>
-<div class="lbl" style="margin-top:14px">Límite de dispositivos</div>
-<div class="seg" id="a-dev"><button data-v="1" class="on">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button></div>
-<div class="lbl" style="margin-top:14px">Cantidad de keys</div>
-<div class="seg" id="a-qty"><button data-v="1" class="on">1</button><button data-v="5">5</button><button data-v="10">10</button></div>
-<button class="go" id="a-gen">Generar</button>
-<p class="err" id="a-err"></p>
-</div>
-<div class="card"><div class="lbl">Resumen</div><div id="a-sum"></div></div>
-<div class="card"><div class="lbl">Canal Spyder Modz (enlace)</div>
-<input id="a-ch" type="text" placeholder="https://t.me/… o https://chat.whatsapp.com/…" autocapitalize="none">
-<button class="go" id="a-chs" style="margin-top:10px">Guardar enlace</button>
-<p class="err" id="a-chm"></p></div>
-<div class="card"><div class="lbl">Canal Sasuke (enlace)</div>
-<input id="a-ch2" type="text" placeholder="https://t.me/… o https://chat.whatsapp.com/…" autocapitalize="none">
-<button class="go" id="a-chs2" style="margin-top:10px">Guardar enlace</button>
-<p class="err" id="a-chm2"></p></div>
-<div class="card"><div class="lbl" id="a-count">Keys</div>
-<div class="seg" id="a-flt"><button data-v="all" class="on">Todas</button><button data-v="act">Activas</button><button data-v="exp">Vencidas</button><button data-v="free">Sin usar</button></div>
-<div id="a-list" style="margin-top:8px"></div>
-<button class="ghost" id="a-copyall" style="margin-top:12px;width:100%">Copiar keys activas</button></div>
-</div></section>
-
 <button id="snd" class="ghost" aria-label="Sonido" style="position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:5;border-radius:50%;width:44px;height:44px;padding:0;font-size:18px">🔊</button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 /* ---------- Fondo 3D ---------- */
 (function(){
@@ -274,31 +247,28 @@ ul.st{margin:0;padding:0 0 0 20px;font-size:15px;line-height:1.5}
 var $=function(id){return document.getElementById(id)};
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
 var mem={},dbP=null,userP=null;
+var FB={apiKey:"AIzaSyC3H2TIfaI7u44_7cWfSBrnN1DBy0zJa48",authDomain:"spydermodz.firebaseapp.com",projectId:"spydermodz",storageBucket:"spydermodz.firebasestorage.app",messagingSenderId:"1094959068718",appId:"1:1094959068718:web:ded7a9eca79ea55e36d1bf"};
 function getDb(){
-  if(!dbP)dbP=(window.claude&&claude.use)?claude.use('db').catch(function(){return null}):Promise.resolve(null);
-  return Promise.race([dbP,new Promise(function(r){setTimeout(function(){r(null)},10000)})]);
+  try{
+    if(!window.firebase)return Promise.resolve(null);
+    if(!firebase.apps.length)firebase.initializeApp(FB);
+    return Promise.resolve(firebase.firestore());
+  }catch(e){return Promise.resolve(null)}
 }
-function isOwner(){
-  if(!userP)userP=(window.claude&&claude.use)?claude.use('user').catch(function(){return null}):Promise.resolve(null);
-  return userP.then(function(u){return u?u.isOwner():false}).catch(function(){return false});
-}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function sha(s){
   return crypto.subtle.digest('SHA-256',new TextEncoder().encode('spyder:'+s)).then(function(b){
     return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
   });
 }
 function show(name){
-  ['login','home','sensi','fps','z','hud','fav','admin'].forEach(function(n){$('s-'+n).classList.toggle('on',n===name)});
+  ['login','home','sensi','fps','z','hud','fav'].forEach(function(n){$('s-'+n).classList.toggle('on',n===name)});
   window.scrollTo(0,0);
 }
 function session(){return store('sp_h')||mem.h||null}
 function setSession(h){mem.h=h;store('sp_h',h)}
 function route(){
   var h=(location.hash||'').replace('#','');
-  if(h==='admin'){
-    isOwner().then(function(o){if(o){show('admin');loadKeys();loadCfg()}else{show(session()?'home':'login')}});
-    return;
-  }
   if(!session()){show('login');return}
   if(!verified){
     show('login');$('err').textContent='Verificando…';
@@ -325,21 +295,19 @@ function deviceId(){
 function checkKey(h){
   return getDb().then(function(db){
     if(!db)return 'nodb';
-    return db.doc('keys/'+h).get().then(function(s){
+    var ref=db.doc('keys/'+h);
+    return ref.get().then(function(s){
       if(!s.exists)return 'bad';
       var k=s.data();
       kexp=k.exp||0;
       if(k.exp&&Date.now()>k.exp)return 'exp';
       var max=k.max||0;
       if(!max)return 'ok';
-      var id=h.slice(0,20)+'_'+deviceId();
-      return db.doc('dev/'+id).get().then(function(d){
-        if(d.exists)return 'ok';
-        return db.collection('dev').where('h','==',h).get().then(function(q){
-          if(q.docs.length>=max)return 'full';
-          return db.doc('dev/'+id).set({h:h,t:Date.now(),d:devLabel()}).then(function(){return 'ok'},function(){return 'ok'});
-        });
-      });
+      var did=deviceId(),devs=k.devs||[];
+      for(var i=0;i<devs.length;i++){if(String(devs[i]).indexOf(did+'~')===0)return 'ok'}
+      if(devs.length>=max)return 'full';
+      var entry=did+'~'+devLabel().slice(0,40);
+      return ref.update({devs:firebase.firestore.FieldValue.arrayUnion(entry)}).then(function(){return 'ok'},function(err){return (err&&err.code==='permission-denied')?'full':'nodb'});
     }).catch(function(){return 'nodb'});
   });
 }
@@ -357,7 +325,7 @@ $('enter').onclick=function(){
   })});
 };
 function logout(){mem.h=null;verified=false;store('sp_h',null);location.hash='';route()}
-$('out').onclick=logout;$('a-out').onclick=logout;
+$('out').onclick=logout;
 $('go-sensi').onclick=function(){location.hash='#sensi'};
 $('back').onclick=function(){location.hash='#home'};
 $('go-fps').onclick=function(){location.hash='#fps'};
@@ -368,107 +336,6 @@ $('back6').onclick=function(){location.hash='#home'};
 $('back5').onclick=function(){location.hash='#home'};
 $('back4').onclick=function(){location.hash='#home'};
 $('back2').onclick=function(){location.hash='#home'};
-
-/* ---------- Panel del dueño ---------- */
-var qty=1,dur=1,dev=1;
-function pick(id,fn){
-  var el=$(id);
-  el.addEventListener('click',function(e){
-    var b=e.target.closest('button');if(!b)return;
-    [].forEach.call(el.children,function(c){c.classList.remove('on')});
-    b.classList.add('on');fn(parseInt(b.dataset.v,10));
-  });
-}
-pick('a-qty',function(v){qty=v});pick('a-dur',function(v){dur=v});pick('a-dev',function(v){dev=v});
-function rnd6(){var a=new Uint32Array(1);crypto.getRandomValues(a);return ('00000'+(a[0]%1000000)).slice(-6)}
-function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function fmt(ms){return new Date(ms).toLocaleString('es',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
-var ROWS=[],flt='all';
-function renderKeys(){
-  var now=Date.now();
-  var rows=ROWS.filter(function(r){
-    var ex=r.exp&&now>r.exp,used=r.ids.length>0;
-    if(flt==='act')return !ex;
-    if(flt==='exp')return !!ex;
-    if(flt==='free')return !used&&!ex;
-    return true;
-  });
-  var el=$('a-list');
-  el._rows=rows;
-  if(!rows.length){el.innerHTML='<p class="note">No hay keys en este filtro.</p>';return}
-  el.innerHTML=rows.map(function(r,i){
-    var ex=r.exp&&now>r.exp;
-    var vence=r.exp?(ex?'Vencida el '+fmt(r.exp):'Vence '+fmt(r.exp)):'Permanente';
-    var disp='Dispositivos: '+r.ids.length+'/'+(r.max||'∞')+(r.names&&r.names.length?' ('+r.names.map(esc).join(', ')+')':'');
-    var us=r.ids.length?'Usada':'Sin usar';
-    return '<div class="krow"><code>'+esc(r.id)+'<small>'+esc(r.label?r.label+' · ':'')+us+' · '+vence+' · '+disp+'</small></code><button data-a="c" data-i="'+i+'">Copiar</button>'+(r.max?'<button data-a="r" data-i="'+i+'">Reiniciar</button>':'')+'<button data-a="d" data-i="'+i+'">Borrar</button></div>';
-  }).join('');
-}
-function loadKeys(){
-  getDb().then(function(db){
-    if(!db){$('a-err').textContent='No hay conexión con la base de datos.';return}
-    return Promise.all([db.collection('admin_keys').get(),db.collection('dev').get()]).then(function(rs){
-      var devs={},nms={};
-      rs[1].docs.forEach(function(d){var x=d.data(),h=x.h;(devs[h]=devs[h]||[]).push(d.id);if(x.d)(nms[h]=nms[h]||[]).push(x.d)});
-      ROWS=rs[0].docs.map(function(d){var x=d.data();return {id:d.id,label:x.label||'',c:x.c||0,h:x.h,exp:x.exp||0,max:x.max||0,ids:devs[x.h]||[],names:nms[x.h]||[]}}).sort(function(a,b){return b.c-a.c});
-      var now=Date.now(),act=0,exp=0,used=0,free=0,perma=0;
-      ROWS.forEach(function(r){
-        var ex=r.exp&&now>r.exp;
-        if(ex)exp++;else act++;
-        if(r.ids.length)used++;else if(!ex)free++;
-        if(!r.exp)perma++;
-      });
-      $('a-count').textContent='Keys: '+ROWS.length;
-      var sm=[['Total',ROWS.length],['Activas',act],['Vencidas',exp],['Usadas (con dispositivo)',used],['Sin usar',free],['Permanentes',perma]];
-      $('a-sum').innerHTML=sm.map(function(x){return '<div class="kv"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join('');
-      renderKeys();
-    });
-  }).catch(function(){$('a-err').textContent='No se pudo leer la lista.'});
-}
-$('a-flt').addEventListener('click',function(e){
-  var b=e.target.closest('button');if(!b)return;
-  [].forEach.call($('a-flt').children,function(c){c.classList.remove('on')});
-  b.classList.add('on');flt=b.dataset.v;renderKeys();
-});
-$('a-copyall').onclick=function(){
-  var t=ROWS.filter(function(r){return !(r.exp&&Date.now()>r.exp)}).map(function(r){return r.id}).join('\n'),b=$('a-copyall');
-  if(!t){b.textContent='No hay keys activas';return}
-  try{navigator.clipboard.writeText(t).then(function(){b.textContent='¡Copiadas!';setTimeout(function(){b.textContent='Copiar keys activas'},1500)})}catch(e){b.textContent='No se pudo copiar'}
-};
-$('a-list').addEventListener('click',function(e){
-  var b=e.target.closest('button');if(!b)return;
-  var r=$('a-list')._rows[+b.dataset.i],act=b.dataset.a;
-  if(act==='c'){try{navigator.clipboard.writeText(r.id);b.textContent='¡Listo!'}catch(x){}return}
-  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro?';return}
-  getDb().then(function(db){
-    var jobs=r.ids.map(function(i){return db.doc('dev/'+i).delete()});
-    if(act==='d'){jobs.push(db.doc('keys/'+r.h).delete());jobs.push(db.doc('admin_keys/'+r.id).delete())}
-    return Promise.all(jobs);
-  }).then(loadKeys).catch(function(){$('a-err').textContent='No se pudo completar la acción.'});
-});
-$('a-gen').onclick=function(){
-  var er=$('a-err'),btn=$('a-gen');er.textContent='';btn.disabled=true;
-  var label=$('a-label').value.trim().slice(0,60);
-  var exp=dur?Date.now()+dur*86400000:0;
-  getDb().then(function(db){
-    if(!db)throw new Error('db');
-    var made=0;
-    function one(){
-      if(made>=qty)return Promise.resolve();
-      var key='Spyder'+rnd6();
-      return sha(key).then(function(h){
-        return db.doc('keys/'+h).get().then(function(s){
-          if(s.exists)return one();
-          var now=Date.now();
-          return db.doc('keys/'+h).set({c:now,exp:exp,max:dev}).then(function(){
-            return db.doc('admin_keys/'+key).set({label:label,c:now+made,h:h,exp:exp,max:dev});
-          }).then(function(){made++;return one()});
-        });
-      });
-    }
-    return one();
-  }).then(function(){btn.disabled=false;loadKeys()}).catch(function(){btn.disabled=false;er.textContent='No se pudieron generar las keys.'});
-};
 
 /* ---------- Generador de sensibilidad ---------- */
 var S={role:'rusher',mode:'br',dpi:'sin'},last=null,jit=0;
@@ -632,7 +499,7 @@ function renderKeyInfo(){
   var d=Math.ceil(ms/86400000);
   el.textContent='Te quedan '+d+(d===1?' día':' días');
 }
-var CH={ch:{doc:'channel',url:'',inp:'a-ch',btn:'a-chs',msg:'a-chm'},ch2:{doc:'channel2',url:'',inp:'a-ch2',btn:'a-chs2',msg:'a-chm2'}};
+var CH={ch:{doc:'channel',url:''},ch2:{doc:'channel2',url:''}};
 function loadChannel(){
   getDb().then(function(db){
     if(!db)return;
@@ -645,26 +512,9 @@ function loadChannel(){
     }));
   }).catch(function(){});
 }
-function loadCfg(){
-  getDb().then(function(db){
-    if(!db)return;
-    Object.keys(CH).forEach(function(k){
-      db.doc('config/'+CH[k].doc).get().then(function(s){if(s.exists)$(CH[k].inp).value=s.data().url||''}).catch(function(){});
-    });
-  }).catch(function(){});
-}
 Object.keys(CH).forEach(function(k){
   var c=CH[k];
   $('go-'+k).onclick=function(){var u=c.url;if(!u)return;var w=window.open(u,'_blank','noopener');if(!w)location.href=u};
-  $(c.btn).onclick=function(){
-    var u=$(c.inp).value.trim(),m=$(c.msg);
-    m.style.color='';m.textContent='';
-    if(u&&!/^https:\/\/\S+$/i.test(u)){m.textContent='El enlace debe empezar con https://';return}
-    getDb().then(function(db){
-      if(!db)throw new Error('db');
-      return u?db.doc('config/'+c.doc).set({url:u}):db.doc('config/'+c.doc).delete();
-    }).then(function(){m.style.color='var(--ac2)';m.textContent=u?'Guardado.':'Enlace quitado.'}).catch(function(){m.textContent='No se pudo guardar.'});
-  };
 });
 
 /* ---------- Escala de sensibilidad ---------- */
