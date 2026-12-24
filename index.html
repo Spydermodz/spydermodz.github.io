@@ -6,6 +6,9 @@
 <meta name="claude:search" content="Spyder Modz: app para jugadores de Free Fire con acceso por Key, menú principal y generador de sensibilidad por rol (rusher, soporte, sniper), modo BR o Clash Squad y DPI. Fondo negro con figuras 3D flotantes y estilo gamer neón para móvil.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
@@ -99,11 +102,13 @@ ul.st{margin:0;padding:0 0 0 20px;font-size:15px;line-height:1.5}
 <h2 style="margin:0 0 12px;font-size:20px">¿Qué quieres hacer?</h2>
 <button class="card menu" id="go-sensi"><div class="ic">🎯</div><div><h3>Generador de sensibilidad</h3><p>Rusher, soporte o sniper, con o sin DPI.</p></div></button>
 <button class="card menu" id="go-hud"><div class="ic">🎮</div><div><h3>Generador de HUD</h3><p>Botones para 2, 3, 4 y 6 dedos.</p></div></button>
+<button class="card menu" id="go-dpi"><div class="ic">🔧</div><div><h3>Ajustar DPI</h3><p>Cambia el DPI de tu pantalla para ajustar la sensibilidad.</p></div></button>
 <button class="card menu" id="go-z"><div class="ic">🚀</div><div><h3>Sensi+ Z</h3><p>Sensibilidad para subir la mira y headtrick.</p></div></button>
 <button class="card menu" id="go-fps"><div class="ic">⚡</div><div><h3>FPS Boost</h3><p>Ajustes y pasos para que el juego corra más fluido.</p></div></button>
 <button class="card menu hide" id="go-ch"><div class="ic">📣</div><div><h3>Canal Spyder Modz</h3><p>Novedades y avisos.</p></div></button>
 <button class="card menu hide" id="go-ch2"><div class="ic">📣</div><div><h3>Canal Sasuke</h3><p>Novedades y avisos.</p></div></button>
 <button class="card menu" id="go-fav"><div class="ic">⭐</div><div><h3>Favoritos</h3><p>Tus sensibilidades y HUD guardados.</p></div></button>
+<button class="card menu hide" id="go-inst"><div class="ic">📲</div><div><h3>Instalar app</h3><p id="inst-p">Ponla en tu pantalla de inicio.</p></div></button>
 <div class="card menu soon"><div class="ic">⚙️</div><div><h3>Más herramientas</h3><p>Pronto.</p></div></div>
 </div></section>
 
@@ -174,6 +179,31 @@ ul.st{margin:0;padding:0 0 0 20px;font-size:15px;line-height:1.5}
 <section class="screen" id="s-fav"><div class="wrap">
 <div class="top"><button class="ghost" id="back6">← Menú</button><b>Favoritos</b></div>
 <div id="fav-list"></div>
+</div></section>
+
+<section class="screen" id="s-dpi"><div class="wrap">
+<div class="top"><button class="ghost" id="back7">← Menú</button><b>Ajustar DPI</b></div>
+<div class="card"><div class="lbl">Tu pantalla</div>
+<div id="dp-cur" style="font-size:17px;font-weight:700">—</div>
+<p class="note" id="dp-curn" style="margin:6px 0 0"></p></div>
+<div id="dp-box">
+<div class="card"><div class="lbl">DPI que quieres</div>
+<div class="seg" id="dp-pre"><button data-d="-60">−60</button><button data-d="-30">−30</button><button data-d="30">+30</button><button data-d="60">+60</button></div>
+<input type="number" id="dp-t" inputmode="numeric" min="200" max="900" placeholder="Escribe un DPI (ej. 420)">
+<button class="go" id="dp-go">Calcular</button></div>
+<div id="dp-res" class="hide">
+<div class="card"><div class="lbl">Valor que debes poner</div>
+<div class="kv"><span>Ancho mínimo a poner</span><b id="dp-new">—</b></div>
+<div class="kv"><span>Tu valor actual (anótalo)</span><b id="dp-old">—</b></div>
+<div class="kv"><span>Ajuste de sensibilidad estimado</span><b id="dp-sens">—</b></div>
+<p class="err" id="dp-warn" style="margin-top:10px"></p>
+<button class="ghost" id="dp-copy" style="width:100%;margin-top:6px">Copiar valor</button>
+<button class="ghost" id="dp-tosens" style="width:100%;margin-top:8px">Ver sensibilidad con este DPI</button></div>
+<div class="card"><div class="lbl">Cómo hacerlo en tu celular</div>
+<ol class="st"><li>Activa las opciones de desarrollador: Ajustes → Acerca del teléfono → toca 7 veces “Número de compilación” (en algunos celulares está en Información del software).</li><li>Entra a Ajustes → Sistema → Opciones de desarrollador.</li><li>Busca “Ancho mínimo” (en inglés, Smallest width).</li><li>Escribe el valor de arriba y acepta.</li><li>Abre Free Fire y pruébalo en entrenamiento.</li><li>Para volver atrás, escribe tu valor actual.</li></ol>
+<p class="note" style="margin-top:10px">Esta app no puede cambiar el DPI por ti: lo cambias tú en tu celular. Algunos celulares no muestran esa opción. Si tras el cambio la pantalla se ve muy mal, vuelve a poner tu valor actual.</p></div>
+</div>
+</div>
 </div></section>
 
 <section class="screen" id="s-fps"><div class="wrap">
@@ -262,7 +292,7 @@ function sha(s){
   });
 }
 function show(name){
-  ['login','home','sensi','fps','z','hud','fav'].forEach(function(n){$('s-'+n).classList.toggle('on',n===name)});
+  ['login','home','sensi','fps','z','hud','fav','dpi'].forEach(function(n){$('s-'+n).classList.toggle('on',n===name)});
   window.scrollTo(0,0);
 }
 function session(){return store('sp_h')||mem.h||null}
@@ -278,7 +308,7 @@ function route(){
     });
     return;
   }
-  var tg=['sensi','fps','z','hud','fav'].indexOf(h)>-1?h:'home';
+  var tg=['sensi','fps','z','hud','fav','dpi'].indexOf(h)>-1?h:'home';
   show(tg);
   if(tg==='home'){renderKeyInfo();loadChannel()}
   if(tg==='fav')renderFav();
@@ -670,6 +700,65 @@ function tipsFor(){
   return t;
 }
 renderDev();
+
+/* ---------- Ajustar DPI ---------- */
+$('go-dpi').onclick=function(){location.hash='#dpi'};
+$('back7').onclick=function(){location.hash='#home'};
+var dpv=null;
+function dpiW(){return parseInt((DEV.scr||'').split('×')[0],10)||0}
+function renderDpi(){
+  var w=dpiW();
+  if(DEV.os==='android'&&DEV.dpi&&w){
+    $('dp-cur').textContent='DPI aprox. '+DEV.dpi+' · '+DEV.scr;
+    $('dp-curn').textContent='Ancho mínimo actual: '+Math.round(w*160/DEV.dpi)+' dp (estimado).';
+    $('dp-box').classList.remove('hide');
+  }else{
+    $('dp-cur').textContent=DEV.os==='ios'?'iPhone':'No se detectó un Android';
+    $('dp-curn').textContent=DEV.os==='ios'?'En iPhone no se puede cambiar el DPI.':'Abre esta sección desde tu celular Android.';
+    $('dp-box').classList.add('hide');
+  }
+}
+$('dp-pre').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b||!DEV.dpi)return;
+  $('dp-t').value=Math.max(200,DEV.dpi+parseInt(b.dataset.d,10));
+});
+$('dp-go').onclick=function(){
+  var w=dpiW(),cur=DEV.dpi,t=parseInt($('dp-t').value,10);
+  if(!w||!cur||!(t>=200&&t<=900)){$('dp-warn').textContent='Escribe un DPI entre 200 y 900.';$('dp-res').classList.remove('hide');return}
+  var swNew=Math.round(w*160/t),swOld=Math.round(w*160/cur);
+  var delta=Math.round(-12*Math.log2(t/cur)*SC/100);
+  var warn='';
+  if(swNew<320)warn='Android no acepta menos de 320 dp. Con tu pantalla el DPI máximo es '+Math.floor(w/2)+'.';
+  else if(Math.abs(t-cur)/cur>0.3)warn='Es un cambio grande: la pantalla puede verse muy pequeña o muy grande.';
+  dpv={sw:swNew,t:t};
+  $('dp-new').textContent=swNew+' dp';
+  $('dp-old').textContent=swOld+' dp';
+  $('dp-sens').textContent=delta===0?'Sin cambios':(delta>0?'Sube ':'Baja ')+Math.abs(delta)+' puntos';
+  $('dp-warn').textContent=warn;
+  $('dp-res').classList.remove('hide');
+  $('dp-res').scrollIntoView({behavior:'smooth'});
+};
+$('dp-copy').onclick=function(){
+  if(!dpv)return;var b=$('dp-copy');
+  try{navigator.clipboard.writeText(String(dpv.sw)).then(function(){b.textContent='¡Copiado!';setTimeout(function(){b.textContent='Copiar valor'},1500)})}catch(e){b.textContent='No se pudo copiar'}
+};
+$('dp-tosens').onclick=function(){
+  if(!dpv)return;
+  S.dpi='con';
+  [].forEach.call($('dpi').children,function(c){c.classList.toggle('on',c.dataset.v==='con')});
+  $('dpiv').classList.remove('hide');
+  $('dpiv').value=dpv.t;
+  location.hash='#sensi';
+};
+renderDpi();
+
+/* ---------- Instalar como app ---------- */
+var instEv=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();instEv=e;$('go-inst').classList.remove('hide')});
+window.addEventListener('appinstalled',function(){$('go-inst').classList.add('hide')});
+if(DEV.os==='ios'&&!window.navigator.standalone){$('go-inst').classList.remove('hide');$('inst-p').textContent='En iPhone: toca Compartir y luego Añadir a pantalla de inicio.'}
+$('go-inst').onclick=function(){if(instEv){instEv.prompt();instEv=null}};
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 
 /* ---------- Sonidos ---------- */
 var AC=null,snd=store('sp_snd')!=='0';
