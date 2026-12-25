@@ -5,6 +5,9 @@
 <title>Spyder Panel</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest-panel.webmanifest">
+<link rel="icon" type="image/png" href="icon-panel-192.png">
+<link rel="apple-touch-icon" href="icon-panel-192.png">
 <meta name="robots" content="noindex,nofollow">
 <style>
 :root{color-scheme:dark;--bg:#000;--card:#10131c;--tx:#f2f4f8;--mu:#97a0b4;--ac:#8b5cff;--ac2:#27d3ff;--bd:rgba(255,255,255,.13);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -61,12 +64,19 @@ input:focus{outline:2px solid var(--ac2);outline-offset:1px}
 <div class="card">
 <div class="lbl">Generar keys</div>
 <input id="g-label" type="text" placeholder="Nota o cliente (opcional)" maxlength="60">
+<div class="lbl">Tipo</div>
+<div class="seg" id="g-type"><button data-v="real" class="on">Key real</button><button data-v="trap">Señuelo</button></div>
+<div id="g-real">
 <div class="lbl">Duración</div>
-<div class="seg" id="g-dur"><button data-v="1" class="on">1 día</button><button data-v="3">3 días</button><button data-v="6">6 días</button><button data-v="0">Perma</button></div>
+<div class="seg" id="g-dur"><button data-v="86400000" class="on">1 día</button><button data-v="259200000">3 días</button><button data-v="518400000">6 días</button><button data-v="0">Perma</button><button data-v="custom">Personalizada</button></div>
+<div id="g-cust" class="hide"><input id="g-n" type="number" inputmode="numeric" min="1" placeholder="Cantidad (ej. 30)">
+<div class="seg" id="g-unit" style="margin-top:8px"><button data-v="1000" class="on">Segundos</button><button data-v="60000">Minutos</button><button data-v="3600000">Horas</button><button data-v="86400000">Días</button></div></div>
 <div class="lbl">Límite de dispositivos</div>
 <div class="seg" id="g-dev"><button data-v="1" class="on">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button></div>
+</div>
 <div class="lbl">Cantidad de keys</div>
 <div class="seg" id="g-qty"><button data-v="1" class="on">1</button><button data-v="5">5</button><button data-v="10">10</button></div>
+<p class="note hide" id="g-trapnote" style="margin:10px 0 0">El señuelo no sirve para entrar: quien lo use verá “Jajaja, caíste en la broma” y su intento quedará registrado aquí.</p>
 <button class="go" id="g-go">Generar</button>
 <p class="err" id="g-err"></p>
 </div>
@@ -84,7 +94,7 @@ input:focus{outline:2px solid var(--ac2);outline-offset:1px}
 
 <div class="card">
 <div class="lbl" id="k-count">Keys</div>
-<div class="seg" id="flt"><button data-v="all" class="on">Todas</button><button data-v="act">Activas</button><button data-v="exp">Vencidas</button><button data-v="free">Sin usar</button></div>
+<div class="seg" id="flt"><button data-v="all" class="on">Todas</button><button data-v="act">Activas</button><button data-v="exp">Vencidas</button><button data-v="free">Sin usar</button><button data-v="trap">Señuelos</button></div>
 <div id="list" style="margin-top:8px"></div>
 <button class="ghost" id="copyall" style="margin-top:12px;width:100%">Copiar keys activas</button>
 </div>
@@ -98,11 +108,12 @@ input:focus{outline:2px solid var(--ac2);outline-offset:1px}
 <script>
 var FB={apiKey:"AIzaSyC3H2TIfaI7u44_7cWfSBrnN1DBy0zJa48",authDomain:"spydermodz.firebaseapp.com",projectId:"spydermodz",storageBucket:"spydermodz.firebasestorage.app",messagingSenderId:"1094959068718",appId:"1:1094959068718:web:ded7a9eca79ea55e36d1bf"};
 var $=function(id){return document.getElementById(id)};
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 var auth=null,db=null;
 try{firebase.initializeApp(FB);auth=firebase.auth();db=firebase.firestore()}catch(e){$('lerr').textContent='No se pudo cargar Firebase. Revisa tu conexión.'}
 
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function fmt(ms){return new Date(ms).toLocaleString('es',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+function fmt(ms){return new Date(ms).toLocaleString('es',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})}
 function sha(s){
   return crypto.subtle.digest('SHA-256',new TextEncoder().encode('spyder:'+s)).then(function(b){
     return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
@@ -136,12 +147,22 @@ $('lgo').onclick=function(){
 $('lout').onclick=function(){auth.signOut()};
 
 /* ---- generar ---- */
-var dur=1,dev=1,qty=1,flt='all',ROWS=[];
-pick('g-dur',function(v){dur=+v});pick('g-dev',function(v){dev=+v});pick('g-qty',function(v){qty=+v});
+var durMs=86400000,cust=false,unitMs=1000,isTrap=false,dev=1,qty=1,flt='all',ROWS=[];
+pick('g-dur',function(v){if(v==='custom'){cust=true}else{cust=false;durMs=+v}$('g-cust').classList.toggle('hide',!cust)});
+pick('g-unit',function(v){unitMs=+v});
+pick('g-type',function(v){isTrap=(v==='trap');$('g-real').classList.toggle('hide',isTrap);$('g-trapnote').classList.toggle('hide',!isTrap)});
+pick('g-dev',function(v){dev=+v});pick('g-qty',function(v){qty=+v});
 $('g-go').onclick=function(){
   var er=$('g-err'),btn=$('g-go');er.textContent='';btn.disabled=true;
   var label=$('g-label').value.trim().slice(0,60);
-  var exp=dur?Date.now()+dur*86400000:0,made=0;
+  var exp,made=0;
+  if(isTrap){exp=0}
+  else if(cust){
+    var n=parseFloat($('g-n').value),ms=n*unitMs;
+    if(!(n>0)||ms<5000){er.textContent='Pon una duración de al menos 5 segundos.';btn.disabled=false;return}
+    if(ms>315360000000){er.textContent='La duración es demasiado larga.';btn.disabled=false;return}
+    exp=Date.now()+Math.round(ms);
+  }else{exp=durMs?Date.now()+durMs:0}
   function one(tries){
     if(made>=qty)return Promise.resolve();
     if(tries>20)return Promise.reject(new Error('tries'));
@@ -150,8 +171,10 @@ $('g-go').onclick=function(){
       return db.doc('keys/'+h).get().then(function(s){
         if(s.exists)return one(tries+1);
         var now=Date.now();
-        return db.doc('keys/'+h).set({c:now,exp:exp,max:dev,devs:[]}).then(function(){
-          return db.doc('admin_keys/'+key).set({label:label,c:now+made,h:h,exp:exp,max:dev});
+        var kd=isTrap?{c:now,exp:0,max:0,devs:[],trap:true,hits:0}:{c:now,exp:exp,max:dev,devs:[]};
+        var ad=isTrap?{label:label,c:now+made,h:h,exp:0,max:0,trap:true}:{label:label,c:now+made,h:h,exp:exp,max:dev};
+        return db.doc('keys/'+h).set(kd).then(function(){
+          return db.doc('admin_keys/'+key).set(ad);
         }).then(function(){made++;return one(0)});
       });
     });
@@ -164,6 +187,8 @@ function renderKeys(){
   var now=Date.now();
   var rows=ROWS.filter(function(r){
     var ex=r.exp&&now>r.exp,used=r.devs.length>0;
+    if(flt==='trap')return !!r.trap;
+    if(r.trap)return flt==='all';
     if(flt==='act')return !ex;
     if(flt==='exp')return !!ex;
     if(flt==='free')return !used&&!ex;
@@ -172,6 +197,7 @@ function renderKeys(){
   var el=$('list');el._rows=rows;
   if(!rows.length){el.innerHTML='<p class="note">No hay keys en este filtro.</p>';return}
   el.innerHTML=rows.map(function(r,i){
+    if(r.trap)return '<div class="krow"><code>'+esc(r.id)+'<small>'+esc(r.label?r.label+' · ':'')+'Señuelo · Caídas: '+r.hits+(r.last?' · Última: '+fmt(r.last):'')+(r.lastDev?' ('+esc(r.lastDev)+')':'')+'</small></code><button data-a="c" data-i="'+i+'">Copiar</button><button data-a="d" data-i="'+i+'">Borrar</button></div>';
     var ex=r.exp&&now>r.exp;
     var vence=r.exp?(ex?'Vencida el '+fmt(r.exp):'Vence '+fmt(r.exp)):'Permanente';
     var names=r.devs.map(function(d){var p=String(d).split('~');return p[1]||'dispositivo'});
@@ -182,17 +208,18 @@ function renderKeys(){
 function loadKeys(){
   Promise.all([db.collection('admin_keys').get(),db.collection('keys').get()]).then(function(rs){
     var dm={};
-    rs[1].docs.forEach(function(d){dm[d.id]=d.data().devs||[]});
-    ROWS=rs[0].docs.map(function(d){var x=d.data();return {id:d.id,label:x.label||'',c:x.c||0,h:x.h,exp:x.exp||0,max:x.max||0,devs:dm[x.h]||[]}}).sort(function(a,b){return b.c-a.c});
-    var now=Date.now(),act=0,exp=0,used=0,free=0,perma=0;
+    rs[1].docs.forEach(function(d){dm[d.id]=d.data()});
+    ROWS=rs[0].docs.map(function(d){var x=d.data();return {id:d.id,label:x.label||'',c:x.c||0,h:x.h,exp:x.exp||0,max:x.max||0,devs:(dm[x.h]&&dm[x.h].devs)||[],trap:!!x.trap,hits:(dm[x.h]&&dm[x.h].hits)||0,last:(dm[x.h]&&dm[x.h].last)||0,lastDev:(dm[x.h]&&dm[x.h].lastDev)||''}}).sort(function(a,b){return b.c-a.c});
+    var now=Date.now(),act=0,exp=0,used=0,free=0,perma=0,trapN=0,hitsN=0;
     ROWS.forEach(function(r){
+      if(r.trap){trapN++;hitsN+=r.hits;return}
       var ex=r.exp&&now>r.exp;
       if(ex)exp++;else act++;
       if(r.devs.length)used++;else if(!ex)free++;
       if(!r.exp)perma++;
     });
     $('k-count').textContent='Keys: '+ROWS.length;
-    var sm=[['Total',ROWS.length],['Activas',act],['Vencidas',exp],['Usadas (con dispositivo)',used],['Sin usar',free],['Permanentes',perma]];
+    var sm=[['Total',ROWS.length-trapN],['Activas',act],['Vencidas',exp],['Usadas (con dispositivo)',used],['Sin usar',free],['Permanentes',perma],['Señuelos',trapN],['Caídas en señuelos',hitsN]];
     $('sum').innerHTML=sm.map(function(x){return '<div class="kv"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join('');
     renderKeys();
   }).catch(function(){$('g-err').textContent='No se pudo leer la lista. ¿Pegaste las reglas de Firestore?'});
@@ -208,7 +235,7 @@ $('list').addEventListener('click',function(e){
   p.then(loadKeys).catch(function(){$('g-err').textContent='No se pudo completar la acción.'});
 });
 $('copyall').onclick=function(){
-  var t=ROWS.filter(function(r){return !(r.exp&&Date.now()>r.exp)}).map(function(r){return r.id}).join('\n'),b=$('copyall');
+  var t=ROWS.filter(function(r){return !r.trap&&!(r.exp&&Date.now()>r.exp)}).map(function(r){return r.id}).join('\n'),b=$('copyall');
   if(!t){b.textContent='No hay keys activas';return}
   try{navigator.clipboard.writeText(t).then(function(){b.textContent='¡Copiadas!';setTimeout(function(){b.textContent='Copiar keys activas'},1500)})}catch(e){b.textContent='No se pudo copiar'}
 };

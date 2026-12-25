@@ -224,6 +224,7 @@ ul.st{margin:0;padding:0 0 0 20px;font-size:15px;line-height:1.5}
 </div>
 </div></section>
 
+<div id="trap" class="hide" style="position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 40%,#2a0a4a,#000 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px"><div style="font-size:64px">🕷️</div><h2 style="font-size:30px;margin:10px 0 6px">Jajaja, caíste en la broma 😂</h2><p class="note" style="max-width:300px">Esa Key era un señuelo. Tu intento quedó registrado.</p><button class="ghost" id="trap-x" style="margin-top:18px">Volver</button></div>
 <button id="snd" class="ghost" aria-label="Sonido" style="position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:5;border-radius:50%;width:44px;height:44px;padding:0;font-size:18px">🔊</button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -330,6 +331,10 @@ function checkKey(h){
     return ref.get().then(function(s){
       if(!s.exists)return 'bad';
       var k=s.data();
+      if(k.trap){
+        ref.update({hits:firebase.firestore.FieldValue.increment(1),last:Date.now(),lastDev:devLabel().slice(0,40)}).catch(function(){});
+        return 'trap';
+      }
       kexp=k.exp||0;
       if(k.exp&&Date.now()>k.exp)return 'exp';
       var max=k.max||0;
@@ -352,6 +357,7 @@ $('enter').onclick=function(){
   sha(key).then(function(h){return checkKey(h).then(function(r){
     btn.disabled=false;btn.textContent='Entrar';
     if(r==='ok'){setSession(h);verified=true;sfx('ok');$('k').value='';location.hash='#home';route()}
+    else if(r==='trap'){showTrap()}
     else e.textContent=MSG[r]||MSG.bad;
   })});
 };
@@ -526,10 +532,26 @@ function renderKeyInfo(){
   if(!kexp){el.textContent='Acceso permanente';return}
   var ms=kexp-Date.now();
   if(ms<=0){el.textContent='Tu Key venció';return}
-  if(ms<86400000){var hh=Math.max(1,Math.ceil(ms/3600000));el.textContent='Te quedan '+hh+(hh===1?' hora':' horas');return}
-  var d=Math.ceil(ms/86400000);
-  el.textContent='Te quedan '+d+(d===1?' día':' días');
+  var d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000),sg=Math.floor(ms%60000/1000);
+  var t;
+  if(ms>=86400000){var dd=Math.ceil(ms/86400000);t=dd+(dd===1?' día':' días')}
+  else if(ms>=3600000)t=h+' h '+m+' min';
+  else if(ms>=60000)t=m+' min '+sg+' s';
+  else t=sg+' s';
+  el.textContent='Te quedan '+t;
 }
+function expireNow(){
+  mem.h=null;verified=false;store('sp_h',null);
+  location.hash='';route();
+  $('err').textContent=MSG.exp;
+}
+setInterval(function(){
+  if(!session()||!kexp)return;
+  if(Date.now()>kexp){expireNow();return}
+  if($('s-home').classList.contains('on'))renderKeyInfo();
+},1000);
+function showTrap(){$('k').value='';$('trap').classList.remove('hide');sfx('err')}
+$('trap-x').onclick=function(){$('trap').classList.add('hide')};
 var CH={ch:{doc:'channel',url:''},ch2:{doc:'channel2',url:''}};
 function loadChannel(){
   getDb().then(function(db){
