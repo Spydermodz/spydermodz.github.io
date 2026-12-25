@@ -93,6 +93,7 @@ ul.st{margin:0;padding:0 0 0 20px;font-size:15px;line-height:1.5}
 <p class="err" id="err"></p>
 <button class="go" id="enter">Entrar</button>
 </div>
+<button class="card menu hide" id="lg-ch"><div class="ic">📣</div><div><h3>Canal Spyder Modz</h3><p>Novedades y avisos.</p></div></button>
 </div></section>
 
 <section class="screen" id="s-home"><div class="wrap">
@@ -299,7 +300,7 @@ function session(){return store('sp_h')||mem.h||null}
 function setSession(h){mem.h=h;store('sp_h',h)}
 function route(){
   var h=(location.hash||'').replace('#','');
-  if(!session()){show('login');return}
+  if(!session()){show('login');loadChannel();return}
   if(!verified){
     show('login');$('err').textContent='Verificando…';
     checkKey(session()).then(function(r){
@@ -538,6 +539,7 @@ function loadChannel(){
         var u=s.exists?(s.data().url||''):'';
         CH[k].url=/^https:\/\/\S+$/i.test(u)?u:'';
         $('go-'+k).classList.toggle('hide',!CH[k].url);
+        var l=$('lg-'+k);if(l)l.classList.toggle('hide',!CH[k].url);
       });
     }));
   }).catch(function(){});
@@ -545,6 +547,7 @@ function loadChannel(){
 Object.keys(CH).forEach(function(k){
   var c=CH[k];
   $('go-'+k).onclick=function(){var u=c.url;if(!u)return;var w=window.open(u,'_blank','noopener');if(!w)location.href=u};
+  var lg=$('lg-'+k);if(lg)lg.onclick=$('go-'+k).onclick;
 });
 
 /* ---------- Escala de sensibilidad ---------- */
